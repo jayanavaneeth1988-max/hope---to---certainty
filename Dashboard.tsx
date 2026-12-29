@@ -160,13 +160,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
               {pick('5-Bucket Money Allocation (50-15-20-10-5 Rule)', '5-பிரிவு பணப் பங்கீடு (50-15-20-10-5 விதி)')}
             </h3>
           </div>
-          {totalPlanned > state.salary && state.salary > 0 && (
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700">
-              {pick('Over 100%! Reduce Step 1/2/3', '100% தாண்டியது! படி 1-இல் குறைக்கவும்')}
-            </span>
-          )}
         </div>
-
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -202,49 +196,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
           </table>
         </div>
       </div>
-      <div className="rounded-2xl p-4 sm:p-5 border-2 shadow-sm" style={{ backgroundColor: '#FBF5E6', borderColor: '#E87A24' }}>
-        <div className="flex items-center gap-2 mb-3">
-          <Sparkles size={20} style={{ color: '#E87A24' }} />
-          <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
-            {pick('Smart Surplus Router', '💡 உபரிப் பண வழிகாட்டி (Smart Surplus Router)')}
-          </h3>
-        </div>
-        <div className="rounded-xl bg-white p-3.5 mb-3 border border-slate-200 flex items-center justify-between">
-          <span className="text-sm font-bold" style={{ color: '#11424E' }}>
-            {pick('Total Surplus Available:', 'மொத்த உபரிப் பணம்:')}
-          </span>
-          <span className="text-xl font-extrabold tabular-nums" style={{ color: '#E87A24' }}>
-            {formatMoney(totalSurplus, state.currency)}
-          </span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
-            <p className="font-bold" style={{ color: '#99F6E4' }}>{pick('🛡️ Emergency Fund (50%)', '🛡️ அவசர நிதிக்கு (50%)')}</p>
-            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
-              {formatMoney(totalSurplus * 0.5, state.currency)}
-            </p>
-          </div>
-          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#1B5E6E', color: '#FFFFFF' }}>
-            <p className="font-bold" style={{ color: '#99F6E4' }}>{pick('🟢 Investments (30%)', '🟢 முதலீட்டுக்கு (30%)')}</p>
-            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
-              {formatMoney(totalSurplus * 0.3, state.currency)}
-            </p>
-          </div>
-          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#E87A24', color: '#FFFFFF' }}>
-            <p className="font-bold" style={{ color: '#FFEDD5' }}>{pick('⭐ Dream Goals (20%)', '⭐ கனவு இலக்குக்கு (20%)')}</p>
-            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
-              {formatMoney(totalSurplus * 0.2, state.currency)}
-            </p>
-          </div>
-        </div>
-      </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
-              {pick('🔥 Daily 30-Second Check-In', '🔥 தினசரி 30-வினாடி சரிபார்ப்பு')}
-            </h3>
-                  <div className="rounded-2xl p-4 sm:p-5 border-2 shadow-sm" style={{ backgroundColor: '#FBF5E6', borderColor: '#E87A24' }}>
+      <div className="rounded-2xl p-5 border-2 shadow-sm" style={{ backgroundColor: '#FBF5E6', borderColor: '#E87A24' }}>
         <div className="flex items-center gap-2 mb-3">
           <Sparkles size={20} style={{ color: '#E87A24' }} />
           <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
@@ -332,15 +284,12 @@ export default function Dashboard({ lang, t, state, update }: Props) {
             <div className="text-sm space-y-1">
               <p className="text-xs" style={{ color: '#99F6E4' }}>{pick('Current Stage', 'தற்போதைய நிலை')}</p>
               <p className="text-3xl font-extrabold" style={{ color: '#FBF5E6' }}>
-             {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
+                {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
               </p>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  </div> 
-</div>      
-);
+  );
 }
