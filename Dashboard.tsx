@@ -91,14 +91,36 @@ export default function Dashboard({ lang, t, state, update }: Props) {
   return (
     <div className="space-y-5 animate-fade-up">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-2xl p-4 shadow-sm" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
-          <p className="text-[11px] uppercase font-bold" style={{ color: '#99F6E4' }}>
-            {pick('Monthly Income', 'மாத வருமானம்')}
-          </p>
-          <p className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
-            {formatMoney(state.salary, state.currency)}
-          </p>
-        </div>
+            <div
+       className="rounded-2xl p-4 border shadow-sm"
+       style={{
+         backgroundColor: unassigned < 0 ? '#FEF2F2' : '#FFFFFF',
+         borderColor: unassigned < 0 ? '#FCA5A5' : '#E2E8F0',
+       }}
+     >
+       <p
+         className="text-[11px] uppercase font-bold"
+         style={{ color: unassigned < 0 ? '#DC2626' : '#64748B' }}
+       >
+         {unassigned < 0
+           ? pick('Over Budget (Excess)', 'வரவுக்கு மீறிய திட்டம்')
+           : pick('Unassigned Money', 'திட்டமிடாத பணம்')}
+       </p>
+       <p
+         className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums"
+         style={{
+           color:
+             unassigned < 0
+               ? '#DC2626'
+               : unassigned === 0 && state.salary > 0
+                 ? '#047857'
+                 : '#E87A24',
+         }}
+       >
+         {formatMoney(Math.abs(unassigned), state.currency)}
+       </p>
+     </div>
+
 
         <div className="rounded-2xl p-4 bg-white border border-slate-200 shadow-sm">
           <p className="text-[11px] uppercase font-bold text-slate-500">
