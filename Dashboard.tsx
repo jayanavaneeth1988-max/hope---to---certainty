@@ -1,12 +1,13 @@
-import { Award, PieChart } from 'lucide-react';
-import { Card, formatMoney, ProgressBar } from './ui';
-import { makeT, StringKey } from '@/lib/i18n';
-import { BudgetState, Lang } from '@/lib/types';
+import { Award, PieChart, Sparkles, CheckSquare, Square, ArrowRight } from 'lucide-react';
+import { Card, formatMoney } from './ui';
+import { StringKey } from './i18n';
+import { BudgetState, Lang, defaultInvestments } from './types';
 
 interface Props {
   lang: Lang;
   t: (k: StringKey) => string;
   state: BudgetState;
+  update?: (updater: (prev: BudgetState) => BudgetState) => void;
 }
 
 export function computeCertaintyScore(state: BudgetState): number {
@@ -15,143 +16,221 @@ export function computeCertaintyScore(state: BudgetState): number {
   if (state.salary > 0) score += 15;
   if (essentialsPlanned > 0) score += 15;
   if (state.lifestyle.some((i) => i.planned > 0)) score += 10;
+  if ((state.investments || []).some((i) => i.planned > 0)) score += 10;
   if (state.sinkingFunds.length > 0) score += 15;
   if (state.emergencyMonthly > 0) score += 15;
   if (state.emergencySaved > 0) score += 10;
   if (state.dreams.some((d) => d.price > 0)) score += 10;
-  const totalCheckItems = 16;
-  const done = Object.values(state.checklist).filter(Boolean).length;
-  score += Math.round((done / totalCheckItems) * 10);
   return Math.min(100, score);
 }
 
-const PALETTE = ['#114B5F', '#E86A17', '#2d7d82', '#F9A825', '#4d9da0', '#c9530a', '#7fbfc1', '#2E7D32'];
+const PALETTE = ['#11424E', '#E87A24', '#1B5E6E', '#F59E0B', '#2E7D32'];
 
-export default function Dashboard({ t, state }: Props) {
+const DAILY_ITEMS = [
+  { id: 'd1', en: '1. Recorded monthly income', ta: '1. மாத வருமானம் பதிந்தேன்' },
+  { id: 'd2', en: '2. Logged today’s essential expenses', ta: '2. இன்றைய அவசியச் செலவு பதிந்தேன்' },
+  { id: 'd3', en: '3. Checked lifestyle spending limit', ta: '3. விருப்பச் செலவு வரம்பு பார்த்தேன்' },
+  { id: 'd4', en: '4. Invested in SIP / Gold / RD', ta: '4. SIP / தங்கம் முதலீடு செய்தேன்' },
+  { id: 'd5', en: '5. Contributed to Emergency Fund', ta: '5. அவசர நிதியில் பணம் சேர்த்தேன்' },
+  { id: 'd6', en: '6. Allocated 1-Year Sinking Funds', ta: '6. 1-வருடச் செலவு நிதி ஒதுக்கினேன்' },
+  { id: 'd7', en: '7. Saved towards Dream Goals', ta: '7. கனவு இலக்குக்குப் பணம் சேர்த்தேன்' },
+  { id: 'd8', en: '8. Balanced unassigned money to zero', ta: '8. மீதம் 0 ஆகும்வரை திட்டமிட்டேன்' },
+];
+
+export default function Dashboard({ lang, t, state, update }: Props) {
+  const pick = (en: string, ta: string) => (lang === 'ta' ? ta : en);
   const score = computeCertaintyScore(state);
-  const essentials = state.essentials.reduce((s, i) => s + i.planned, 0);
-  const lifestyle = state.lifestyle.reduce((s, i) => s + i.planned, 0);
-  const sinking = state.sinkingFunds.reduce((s, f) => s + (f.total > 0 && f.month > 0 ? f.total / f.month : 0), 0);
-  const emergency = state.emergencyMonthly;
-  const dreams = state.dreams.reduce((s, d) => s + (d.price > 0 && d.months > 0 ? d.price / d.months : 0), 0);
+  const investmentsList =
+    state.investments && state.investments.length > 0 ? state.investments : defaultInvestments();
 
-  const slices = [
-    { label: t('essentials'), value: essentials },
-    { label: t('lifestyle'), value: lifestyle },
-    { label: t('sinkingFundsShort'), value: sinking },
-    { label: t('emergency'), value: emergency },
-    { label: t('dreamsShort'), value: dreams },
-  ].filter((s) => s.value > 0);
+  // Planned amounts
+  const essPlanned = state.essentials.reduce((s, i) => s + i.planned, 0);
+  const lifePlanned = state.lifestyle.reduce((s, i) => s + i.planned, 0);
+  const invPlanned = investmentsList.reduce((s, i) => s + i.planned, 0);
+  const sinkPlanned = state.sinkingFunds.reduce(
+    (s, f) => s + (f.total > 0 && f.month > 0 ? f.total / f.month : 0),
+    0
+  );
+  const emgPlanned = state.emergencyMonthly;
+  const emgSinkPlanned = sinkPlanned + emgPlanned;
+  const dreamPlanned = state.dreams.reduce(
+    (s, d) => s + (d.price > 0 && d.months > 0 ? d.price / d.months : 0),
+    0
+  );
 
-  const total = slices.reduce((s, x) => s + x.value, 0);
+  // Actual amounts
+  const essActual = state.essentials.reduce((s, i) => s + i.actual, 0);
+  const lifeActual = state.lifestyle.reduce((s, i) => s + i.actual, 0);
+  const invActual = investmentsList.reduce((s, i) => s + i.actual, 0);
+  const emgSinkActual = sinkPlanned + emgPlanned;
+  const dreamActual = dreamPlanned;
 
-  // Pie chart via stroke-dasharray on circles
+  const totalPlanned = essPlanned + lifePlanned + invPlanned + emgSinkPlanned + dreamPlanned;
+  const totalActual = essActual + lifeActual + invActual + emgSinkActual + dreamActual;
+  const unassigned = state.salary - totalPlanned;
+  const wantsSavings = Math.max(0, lifePlanned - lifeActual);
+  const totalSurplus = Math.max(0, unassigned) + wantsSavings;
+
+  const pct = (val: number) =>
+    state.salary > 0 ? `${((val / state.salary) * 100).toFixed(1)}%` : '0.0%';
+
+  const buckets = [
+    {
+      name: pick('🔵 1. Needs (Essentials)', '🔵 1. அவசியம் (Needs)'),
+      planned: essPlanned,
+      actual: essActual,
+      rule: '50%',
+    },
+    {
+      name: pick('🟠 2. Wants (Lifestyle)', '🟠 2. விருப்பம் (Wants)'),
+      planned: lifePlanned,
+      actual: lifeActual,
+      rule: '15%',
+    },
+    {
+      name: pick('🟢 3. Savings & Investments', '🟢 3. சேமிப்பு & முதலீடு'),
+      planned: invPlanned,
+      actual: invActual,
+      rule: '20%',
+    },
+    {
+      name: pick('🛡️ 4. Emergency & 1-Yr Funds', '🛡️ 4. அவசர & 1-வருட நிதி'),
+      planned: emgSinkPlanned,
+      actual: emgSinkActual,
+      rule: '10%',
+    },
+    {
+      name: pick('⭐ 5. Dream & Life Goals', '⭐ 5. கனவு இலக்குகள்'),
+      planned: dreamPlanned,
+      actual: dreamActual,
+      rule: '5%',
+    },
+  ];
+
+  // Pie Chart slices
+  const slices = buckets.filter((b) => b.planned > 0);
+  const totalSlices = slices.reduce((s, x) => s + x.planned, 0);
   let offset = 0;
   const R = 60;
   const C = 2 * Math.PI * R;
 
-  const maxSlice = Math.max(...slices.map((s) => s.value), 1);
+  // Daily 30-second check-in
+  const checks = state.dailyChecks || { d1: true, d2: true, d3: true, d4: true };
+  const completedCount = DAILY_ITEMS.filter((item) => checks[item.id]).length;
+
+  const toggleDaily = (id: string) => {
+    if (!update) return;
+    update((prev) => ({
+      ...prev,
+      dailyChecks: {
+        ...(prev.dailyChecks || {}),
+        [id]: !checks[id],
+      },
+    }));
+  };
 
   return (
     <div className="space-y-5 animate-fade-up">
-      <Card className="bg-gradient-to-br from-teal-700 to-teal-800 text-white border-0">
+      {/* 1. MASTER KPI SUMMARY CARDS */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <Card className="bg-[#11424E] text-white border-0 p-4">
+          <p className="text-[11px] uppercase tracking-wide text-teal-200 font-semibold">
+            {pick('Monthly Income', 'மாத வருமானம்')}
+          </p>
+          <p className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums">
+            {formatMoney(state.salary, state.currency)}
+          </p>
+        </Card>
+        <Card className="bg-white border border-slate-200 p-4">
+          <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+            {pick('Total Planned', 'மொத்த திட்டம்')}
+          </p>
+          <p className="text-xl sm:text-2xl font-extrabold text-[#11424E] mt-1 tabular-nums">
+            {formatMoney(totalPlanned, state.currency)}
+          </p>
+        </Card>
+        <Card className="bg-white border border-slate-200 p-4">
+          <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+            {pick('Unassigned Money', 'திட்டமிடாத பணம்')}
+          </p>
+          <p
+            className={`text-xl sm:text-2xl font-extrabold mt-1 tabular-nums ${
+              unassigned < 0 ? 'text-red-600' : 'text-[#E87A24]'
+            }`}
+          >
+            {formatMoney(unassigned, state.currency)}
+          </p>
+        </Card>
+        <Card className="bg-white border border-slate-200 p-4">
+          <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+            {pick('Actual Spent & Saved', 'உண்மைச் செலவு & சேமிப்பு')}
+          </p>
+          <p className="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">
+            {formatMoney(totalActual, state.currency)}
+          </p>
+        </Card>
+      </div>
+
+      {/* 2. 5-BUCKET ALLOCATION TABLE */}
+      <Card className="bg-white border border-slate-200 overflow-hidden">
         <div className="flex items-center gap-2 mb-3">
-          <Award size={20} />
-          <h3 className="font-bold">{t('hopeVsCertainty')}</h3>
-        </div>
-        <p className="text-sm text-teal-100 mb-4">{t('scoreIntro')}</p>
-        <div className="flex items-center gap-4">
-          <div className="relative h-24 w-24 shrink-0">
-            <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
-              <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="8" />
-              <circle
-                cx="40"
-                cy="40"
-                r="34"
-                fill="none"
-                stroke="#E86A17"
-                strokeWidth="8"
-                strokeLinecap="round"
-                strokeDasharray={`${(score / 100) * 2 * Math.PI * 34} ${2 * Math.PI * 34}`}
-                className="transition-all duration-700"
-              />
-            </svg>
-            <div className="absolute inset-0 flex items-center justify-center text-2xl font-bold">{score}</div>
-          </div>
-          <div className="text-sm space-y-1">
-            <p className="text-teal-100">{t('hopeVsCertainty')}</p>
-            <p className="text-3xl font-bold">{score < 40 ? 'Hope' : score < 75 ? 'Progress' : 'Certainty'}</p>
-          </div>
-        </div>
-      </Card>
-
-      <Card>
-        <div className="flex items-center gap-2 mb-4">
-          <PieChart size={20} className="text-teal-700" />
-          <h3 className="font-bold text-teal-700">{t('expenseDistribution')}</h3>
-        </div>
-        {total === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-8">{t('budgetSummary')} - 0</p>
-        ) : (
-          <div className="flex flex-col sm:flex-row items-center gap-6">
-            <svg viewBox="0 0 160 160" className="h-40 w-40 shrink-0 -rotate-90">
-              {slices.map((s, i) => {
-                const frac = s.value / total;
-                const dash = frac * C;
-                const el = (
-                  <circle
-                    key={i}
-                    cx="80"
-                    cy="80"
-                    r={R}
-                    fill="none"
-                    stroke={PALETTE[i % PALETTE.length]}
-                    strokeWidth="28"
-                    strokeDasharray={`${dash} ${C - dash}`}
-                    strokeDashoffset={-offset}
-                    className="transition-all duration-500"
-                  />
-                );
-                offset += dash;
-                return el;
-              })}
-            </svg>
-            <div className="space-y-2 w-full">
-              {slices.map((s, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm">
-                  <span className="h-3 w-3 rounded-sm shrink-0" style={{ background: PALETTE[i % PALETTE.length] }} />
-                  <span className="text-slate-600 flex-1">{s.label}</span>
-                  <span className="font-semibold text-slate-800 tabular-nums">{formatMoney(s.value, state.currency)}</span>
-                  <span className="text-xs text-slate-400 w-12 text-right tabular-nums">
-                    {Math.round((s.value / total) * 100)}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </Card>
-
-      <Card>
-        <h3 className="font-bold text-teal-700 mb-4">{t('budgetSummary')}</h3>
-        <div className="space-y-4">
+          <PieChart size={20} className="text-[#11424E]" />
           <div>
-            <div className="flex justify-between text-sm mb-1">
-              <span className="text-slate-600">{t('monthlySalary')}</span>
-              <span className="font-bold tabular-nums">{formatMoney(state.salary, state.currency)}</span>
-            </div>
-            <ProgressBar value={essentials + lifestyle + sinking + emergency + dreams} max={state.salary || 1} tone="teal" />
+            <h3 className="font-extrabold text-[#11424E] text-base sm:text-lg">
+              {pick(
+                '5-Bucket Money Allocation (Planned % vs Actual %)',
+                '5-பிரிவு பணப் பங்கீடு (திட்டமிட்ட % vs உண்மை %)'
+              )}
+            </h3>
+            <p className="text-xs text-slate-500">
+              {pick(
+                'Compare your allocation against the 50-15-20-10-5 rule',
+                '50-15-20-10-5 விதியுடன் உங்கள் பட்ஜெட்டை ஒப்பிடுங்கள்'
+              )}
+            </p>
           </div>
-          {slices.map((s, i) => (
-            <div key={i}>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-slate-600">{s.label}</span>
-                <span className="font-semibold tabular-nums">{formatMoney(s.value, state.currency)}</span>
-              </div>
-              <ProgressBar value={s.value} max={maxSlice} tone={i % 2 === 0 ? 'teal' : 'orange'} />
-            </div>
-          ))}
         </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr className="bg-[#11424E] text-white">
+                <th className="p-2.5 rounded-tl-lg">{pick('Category', 'பிரிவு')}</th>
+                <th className="p-2.5 text-right">{pick('Planned', 'திட்டம்')}</th>
+                <th className="p-2.5 text-right">{pick('Plan %', 'திட்ட %')}</th>
+                <th className="p-2.5 text-right">{pick('Actual', 'உண்மை')}</th>
+                <th className="p-2.5 text-right">{pick('Act %', 'உண்மை %')}</th>
+                <th className="p-2.5 text-right rounded-tr-lg">{pick('Rule %', 'விதி %')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {buckets.map((b, i) => (
+                <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-[#FBF5E6]/50'}>
+                  <td className="p-2.5 font-bold text-[#11424E]">{b.name}</td>
+                  <td className="p-2.5 text-right tabular-nums font-medium">
+                    {formatMoney(b.planned, state.currency)}
+                  </td>
+                  <td className="p-2.5 text-right tabular-nums text-slate-600">{pct(b.planned)}</td>
+                  <td className="p-2.5 text-right tabular-nums font-medium">
+                    {formatMoney(b.actual, state.currency)}
+                  </td>
+                  <td className="p-2.5 text-right tabular-nums text-slate-600">{pct(b.actual)}</td>
+                  <td className="p-2.5 text-right tabular-nums font-bold text-[#E87A24]">
+                    {b.rule}
+                  </td>
+                </tr>
+              ))}
+              <tr className="bg-[#11424E] text-white font-bold">
+                <td className="p-2.5 rounded-bl-lg">
+                  {pick('TOTAL ALLOCATED', 'மொத்த ஒதுக்கீடு')}
+                </td>
+                <td className="p-2.5 text-right tabular-nums">
+                  {formatMoney(totalPlanned, state.currency)}
+                </td>
+                <td className="p-2.5 text-right tabular-nums">{pct(totalPlanned)}</td>
+                <td className="p-2.5 text-right tabular-nums">
+                  {formatMoney(totalActual, state.currency)}
+
       </Card>
     </div>
   );
