@@ -1,5 +1,5 @@
 import { Award, PieChart, Sparkles, CheckSquare, Square } from 'lucide-react';
-import { Card, formatMoney } from './ui';
+import { formatMoney } from './ui';
 import { StringKey } from './i18n';
 import { BudgetState, Lang, defaultInvestments } from './types';
 
@@ -152,9 +152,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
         </div>
       </div>
 
-      <Card className="bg-white border border-slate-200 overflow-hidden">
-
-      <Card className="bg-white border border-slate-200 overflow-hidden">
+      <div className="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm overflow-hidden">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <PieChart size={20} style={{ color: '#11424E' }} />
@@ -168,6 +166,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
             </span>
           )}
         </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -202,7 +201,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
             </tbody>
           </table>
         </div>
-      </Card>
+      </div>
       <div className="rounded-2xl p-4 sm:p-5 border-2 shadow-sm" style={{ backgroundColor: '#FBF5E6', borderColor: '#E87A24' }}>
         <div className="flex items-center gap-2 mb-3">
           <Sparkles size={20} style={{ color: '#E87A24' }} />
