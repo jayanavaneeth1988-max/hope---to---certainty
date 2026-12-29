@@ -89,8 +89,8 @@ export default function Dashboard({ lang, t, state, update }: Props) {
     }));
   };
   return (
+      return (
     <div className="space-y-5 animate-fade-up">
-          {/* 1. MASTER KPI CARDS (5 தெளிவான பெட்டிகள்) */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="rounded-2xl p-4 shadow-sm" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
           <p className="text-[11px] uppercase font-bold" style={{ color: '#99F6E4' }}>
@@ -153,11 +153,8 @@ export default function Dashboard({ lang, t, state, update }: Props) {
         </div>
       </div>
 
-          <p className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums" style={{ color: '#047857' }}>
-            {formatMoney(totalActual, state.currency)}
-          </p>
-        </div>
-     </div>
+      <Card className="bg-white border border-slate-200 overflow-hidden">
+
       <Card className="bg-white border border-slate-200 overflow-hidden">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
