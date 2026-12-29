@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
 import { LayoutDashboard, Wallet, PiggyBank, Shield, Sparkles, CalendarCheck, Languages, RotateCcw, CloudUpload, CloudOff, Cloud, BookOpen } from 'lucide-react';
-import Guide from '@/components/Guide';
-import { Card } from '@/components/ui';
-import Step1MonthlyBudget from '@/components/Step1MonthlyBudget';
-import Step2SinkingFunds from '@/components/Step2SinkingFunds';
-import Step3EmergencyFund from '@/components/Step3EmergencyFund';
-import Step4DreamPlanner from '@/components/Step4DreamPlanner';
-import Dashboard from '@/components/Dashboard';
-import Challenge from '@/components/Challenge';
-import { useBudgetState } from '@/lib/useBudgetState';
-import { makeT } from '@/lib/i18n';
-import { CURRENCIES, CurrencyCode, Lang, roundStoredAmounts } from '@/lib/types';
+import Guide from './Guide';
+import { Card } from './ui';
+import Step1MonthlyBudget from './Step1MonthlyBudget';
+import Step2SinkingFunds from './Step2SinkingFunds';
+import Step3EmergencyFund from './Step3EmergencyFund';
+import Step4DreamPlanner from './Step4DreamPlanner';
+import Dashboard from './Dashboard';
+import Challenge from './Challenge';
+import { useBudgetState } from './useBudgetState';
+import { makeT } from './i18n';
+import { CURRENCIES, CurrencyCode, Lang, roundStoredAmounts } from './types';
 
 type Tab = 'dashboard' | 'guide' | 'step1' | 'step2' | 'step3' | 'step4' | 'challenge';
 
@@ -28,7 +28,6 @@ export default function App() {
   const { state, update, reset, loading, saveStatus } = useBudgetState();
   const [lang, setLang] = useState<Lang>('en');
   const [tab, setTab] = useState<Tab>('dashboard');
-  // ஒவ்வொரு முறை ஆப் திறக்கும்போதும் Guide / 3 கேள்விகள் பாப்-அப் தானாகத் திறக்கும்
   const [showGuideModal, setShowGuideModal] = useState(true);
 
   useEffect(() => {
