@@ -239,7 +239,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
         </div>
       </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="bg-white border border-slate-200">
+        <div className="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
               {pick('🔥 Daily 30-Second Check-In', '🔥 தினசரி 30-வினாடி சரிபார்ப்பு')}
