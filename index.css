@@ -2,80 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  -webkit-font-smoothing: antialiased;
-}
-
 body {
-  font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif;
-  @apply bg-teal-50 text-slate-800;
-}
-
-:lang(ta) {
-  font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
-}
-
-input[type='number']::-webkit-outer-spin-button,
-input[type='number']::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-input[type='number'] {
-  -moz-appearance: textfield;
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.animate-fade-up {
-  animation: fadeUp 0.35s ease-out both;
-}
-
-@keyframes popIn {
-  0% {
-    transform: scale(0.6);
-    opacity: 0;
-  }
-  70% {
-    transform: scale(1.08);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-.animate-pop {
-  animation: popIn 0.3s ease-out both;
-}
-/* Make headings readable on light backgrounds */
-main h1,
-main h2,
-main h3 {
-/* Clean readable text defaults */
-body {
+  background-color: #fbf5e6;
   color: #1e293b;
+  font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
 }
-/* Force crisp white text inside ALL dark teal & gradient cards */
-main [class*="11424E"] h1,
-main [class*="11424E"] h2,
-main [class*="11424E"] h3,
-main [class*="11424E"] p,
-main [class*="11424E"] span,
-main [class*="1B5E6E"] h1,
-main [class*="1B5E6E"] h2,
-main [class*="1B5E6E"] h3,
-main [class*="1B5E6E"] p,
-main [class*="1B5E6E"] span,
-main [class*="E87A24"] h3,
-main [class*="E87A24"] p,
-main [class*="E87A24"] span {
-  color: #FFFFFF !important;
-  opacity: 1 !important;
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
