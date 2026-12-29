@@ -157,7 +157,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
             {formatMoney(totalActual, state.currency)}
           </p>
         </div>
-
+     </div>
       <Card className="bg-white border border-slate-200 overflow-hidden">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
