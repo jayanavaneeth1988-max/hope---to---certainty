@@ -58,9 +58,10 @@ input[type='number'] {
 main h1,
 main h2,
 main h3 {
-  color: #11424E;
+/* Clean readable text defaults */
+body {
+  color: #1e293b;
 }
-
 /* Force crisp white text inside ALL dark teal & gradient cards */
 main [class*="11424E"] h1,
 main [class*="11424E"] h2,
