@@ -109,16 +109,24 @@ function ExpenseTable({
 
 export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
   const pick = (en: string, ta: string) => (lang === 'ta' ? ta : en);
-  const investmentsList = state.investments && state.investments.length > 0 ? state.investments : defaultInvestments();
+  const investmentsList =
+    state.investments && state.investments.length > 0 ? state.investments : defaultInvestments();
 
-  const sinkingMonthly = state.sinkingFunds.reduce((s, f) => s + (f.total > 0 && f.month > 0 ? f.total / f.month : 0), 0);
+  const sinkingMonthly = state.sinkingFunds.reduce(
+    (s, f) => s + (f.total > 0 && f.month > 0 ? f.total / f.month : 0),
+    0
+  );
   const essentialsPlanned = state.essentials.reduce((s, i) => s + i.planned, 0);
   const lifestylePlanned = state.lifestyle.reduce((s, i) => s + i.planned, 0);
   const investmentsPlanned = investmentsList.reduce((s, i) => s + i.planned, 0);
   const emergency = state.emergencyMonthly;
-  const dreamSavings = state.dreams.reduce((s, d) => s + (d.price > 0 && d.months > 0 ? d.price / d.months : 0), 0);
+  const dreamSavings = state.dreams.reduce(
+    (s, d) => s + (d.price > 0 && d.months > 0 ? d.price / d.months : 0),
+    0
+  );
 
-  const allocated = essentialsPlanned + lifestylePlanned + investmentsPlanned + sinkingMonthly + emergency + dreamSavings;
+  const allocated =
+    essentialsPlanned + lifestylePlanned + investmentsPlanned + sinkingMonthly + emergency + dreamSavings;
   const left = state.salary - allocated;
 
   const makeHandlers = (key: 'essentials' | 'lifestyle') => ({
@@ -138,7 +146,8 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
 
   const handleInvChange = (id: string, patch: Partial<InvestmentItem>) => {
     update((prev) => {
-      const current = prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
+      const current =
+        prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
       return {
         ...prev,
         investments: current.map((i) => (i.id === id ? { ...i, ...patch } : i)),
@@ -148,17 +157,22 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
 
   const handleInvAdd = () => {
     update((prev) => {
-      const current = prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
+      const current =
+        prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
       return {
         ...prev,
-        investments: [...current, { id: makeId(), label: '', planned: 0, actual: 0, totalPortfolio: 0 }],
+        investments: [
+          ...current,
+          { id: makeId(), label: '', planned: 0, actual: 0, totalPortfolio: 0 },
+        ],
       };
     });
   };
 
   const handleInvDelete = (id: string) => {
     update((prev) => {
-      const current = prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
+      const current =
+        prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
       return {
         ...prev,
         investments: current.filter((i) => i.id !== id),
@@ -171,12 +185,14 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
 
   return (
     <div className="space-y-5 animate-fade-up">
-      {/* மாத வருமானம் உள்ளீட்டுப் பெட்டி — நேரடியாக டைப் செய்யும் வகையில் சரிசெய்யப்பட்டுள்ளது */}
       <Card className="bg-[#11424E] text-white border-2 border-[#E87A24]">
         <label className="block">
           <span className="text-sm font-bold text-[#FBF5E6]">{t('monthlySalary')}</span>
           <p className="text-xs text-teal-200 mt-0.5">
-            {pick('Type your exact monthly take-home income below:', 'உங்கள் மாத நிகர சம்பளத்தைக் கீழே டைப் செய்யுங்கள்:')}
+            {pick(
+              'Type your exact monthly take-home income below:',
+              'உங்கள் மாத நிகர சம்பளத்தைக் கீழே டைப் செய்யுங்கள்:'
+            )}
           </p>
           <div className="mt-2.5 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 border-2 border-[#E87A24]">
             <span className="text-xl font-extrabold text-[#11424E]">
@@ -220,7 +236,6 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
         {...lifeHandlers}
       />
 
-      {/* சேமிப்பு & முதலீடுகள் (Excel தாள் 3) */}
       <Card className="bg-white border border-slate-200">
         <div className="flex items-center gap-2 mb-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#11424E] text-white">
@@ -228,10 +243,16 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-bold text-[#11424E]">
-              {pick('Savings & Investments (SIP, Gold, RD)', 'சேமிப்பு & முதலீடுகள் (SIP, தங்கம், RD)')}
+              {pick(
+                'Savings & Investments (SIP, Gold, RD)',
+                'சேமிப்பு & முதலீடுகள் (SIP, தங்கம், RD)'
+              )}
             </h3>
             <p className="text-xs text-slate-500">
-              {pick('Pay yourself first — track monthly investments', 'முதலில் உங்களுக்குச் சேமியுங்கள் — மாதாந்திர முதலீடுகளைக் கண்காணியுங்கள்')}
+              {pick(
+                'Pay yourself first — track monthly investments',
+                'முதலில் உங்களுக்குச் சேமியுங்கள் — மாதாந்திர முதலீடுகளைக் கண்காணியுங்கள்'
+              )}
             </p>
           </div>
         </div>
@@ -246,6 +267,43 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
           {investmentsList.map((item) => (
             <div
               key={item.id}
+className="grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_115px_115px_36px] gap-2 items-center"
+>
+<TextInput
+value={item.label}
+label="Investment name"
+onChange={(v) => handleInvChange(item.id, { label: v })}
+/>
+<MoneyInput
+value={item.planned}
+currency={state.currency}
+label={${item.label} planned}
+compact
+onChange={(v) => handleInvChange(item.id, { planned: v })}
+/>
+<MoneyInput
+value={item.actual}
+currency={state.currency}
+label={${item.label} invested}
+compact
+onChange={(v) => handleInvChange(item.id, { actual: v })}
+/>
+<DeleteButton label={${t('delete')} ${item.label}} onClick={() => handleInvDelete(item.id)} />
+
+))}
+
+ {t('addItem')}
+
+
+0
+? 'ring-2 ring-emerald-600 bg-white'
+: left < 0
+? 'ring-2 ring-red-600 bg-white'
+: 'bg-white'
+}
+>
+);
+}
               className="grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_115px_115px_36px] gap-2 items-center"
             >
 
