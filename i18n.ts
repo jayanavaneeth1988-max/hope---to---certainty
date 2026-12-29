@@ -3,8 +3,8 @@ import type { Lang } from './types';
 const strings = {
   appName: { en: 'HOPE TO CERTAINTY', ta: 'நம்பிக்கையிலிருந்து உறுதிக்கு' },
   tagline: {
-    en: 'A 4-Step Zero-Based Budget',
-    ta: '4-படி முழு வரவு-செலவு நிர்வாகம்',
+    en: 'Intentional Money Planner — Give every rupee a purpose',
+    ta: 'நோக்கத்துடன் கூடிய பணத் திட்டமிடல் — ஒவ்வொரு ரூபாய்க்கும் ஒரு நோக்கம்',
   },
   dashboard: { en: 'Dashboard', ta: 'டாஷ்போர்டு' },
   step: { en: 'Step', ta: 'படி' },
