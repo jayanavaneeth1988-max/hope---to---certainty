@@ -9,7 +9,7 @@ import Step4DreamPlanner from '@/components/Step4DreamPlanner';
 import Dashboard from '@/components/Dashboard';
 import Challenge from '@/components/Challenge';
 import { useBudgetState } from '@/lib/useBudgetState';
-import { makeT, challengeData } from '@/lib/i18n';
+import { makeT } from '@/lib/i18n';
 import { CURRENCIES, CurrencyCode, Lang, roundStoredAmounts } from '@/lib/types';
 
 type Tab = 'dashboard' | 'guide' | 'step1' | 'step2' | 'step3' | 'step4' | 'challenge';
@@ -28,12 +28,12 @@ export default function App() {
   const { state, update, reset, loading, saveStatus } = useBudgetState();
   const [lang, setLang] = useState<Lang>('en');
   const [tab, setTab] = useState<Tab>('dashboard');
-  const [showGuideModal, setShowGuideModal] = useState(false);
+  // ஒவ்வொரு முறை ஆப் திறக்கும்போதும் Guide / 3 கேள்விகள் பாப்-அப் தானாகத் திறக்கும்
+  const [showGuideModal, setShowGuideModal] = useState(true);
 
   useEffect(() => {
     const saved = localStorage.getItem('htc-lang');
     if (saved === 'ta' || saved === 'en') setLang(saved);
-    if (!localStorage.getItem('htc-guide-seen')) setShowGuideModal(true);
   }, []);
 
   useEffect(() => {
@@ -58,7 +58,6 @@ export default function App() {
   const stepProps = { lang, t, state, update };
 
   const closeGuide = () => {
-    localStorage.setItem('htc-guide-seen', '1');
     setShowGuideModal(false);
   };
 
@@ -68,8 +67,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-teal-50" lang={lang}>
-      <header className="sticky top-0 z-30 bg-teal-700 text-white shadow-lifted">
+    <div className="min-h-screen bg-[#FBF5E6]" lang={lang}>
+      <header className="sticky top-0 z-30 bg-[#11424E] text-white shadow-lifted">
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-base sm:text-xl font-extrabold tracking-tight truncate" lang={lang}>
@@ -98,7 +97,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}
-              className="flex items-center gap-1.5 rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs font-bold hover:bg-white/15 transition"
+              className="flex items-center gap-1.5 rounded-lg bg-[#E87A24] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#d16817] transition shadow-sm"
             >
               <Languages size={14} />
               <span lang={lang === 'en' ? 'ta' : 'en'}>{t('language')}</span>
@@ -107,7 +106,7 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="sticky top-[57px] sm:top-[65px] z-20 bg-white/90 backdrop-blur border-b border-slate-200">
+      <nav className="sticky top-[57px] sm:top-[65px] z-20 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="mx-auto max-w-5xl px-2 flex overflow-x-auto no-scrollbar">
           {steps.map(({ id, num, icon: Icon }) => (
             <button
@@ -115,20 +114,20 @@ export default function App() {
               type="button"
               onClick={() => setTab(id)}
               className={`relative flex items-center gap-1.5 whitespace-nowrap px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition ${
-                tab === id ? 'text-teal-700' : 'text-slate-400 hover:text-teal-600'
+                tab === id ? 'text-[#11424E]' : 'text-slate-400 hover:text-[#11424E]'
               }`}
             >
               <span className="relative">
                 <Icon size={16} />
                 {num && (
-                  <span className="absolute -top-1.5 -right-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-ember-400 text-[9px] font-bold text-white">
+                  <span className="absolute -top-1.5 -right-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#E87A24] text-[9px] font-bold text-white">
                     {num}
                   </span>
                 )}
               </span>
               <span className="hidden md:inline">{stepLabels[id]}</span>
               {tab === id && (
-                <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-ember-400" />
+                <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[#E87A24]" />
               )}
             </button>
           ))}
@@ -138,7 +137,7 @@ export default function App() {
       <main className="mx-auto max-w-5xl px-4 py-6 pb-24">
         {loading ? (
           <div className="flex justify-center py-20">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#11424E] border-t-transparent" />
           </div>
         ) : (
           <>
@@ -147,7 +146,7 @@ export default function App() {
               <Card className="animate-fade-up">
                 <Guide lang={lang} onNavigate={setTab} />
               </Card>
- )}
+            )}
             {tab === 'step1' && <Step1MonthlyBudget {...stepProps} />}
             {tab === 'step2' && <Step2SinkingFunds {...stepProps} />}
             {tab === 'step3' && <Step3EmergencyFund {...stepProps} />}
@@ -159,11 +158,11 @@ export default function App() {
 
       {showGuideModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-teal-900/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#11424E]/80 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6 shadow-lifted animate-pop">
+          <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border-2 border-[#E87A24] bg-[#FBF5E6] p-5 sm:p-6 shadow-lifted animate-pop">
             <Guide lang={lang} onNavigate={goStep1} isModal onClose={closeGuide} />
           </div>
         </div>
@@ -189,3 +188,4 @@ export default function App() {
     </div>
   );
 }
+
