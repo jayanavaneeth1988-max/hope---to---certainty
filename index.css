@@ -54,36 +54,27 @@ input[type='number'] {
 .animate-pop {
   animation: popIn 0.3s ease-out both;
 }
-/* Make all headings and top descriptions crisp and clearly visible across all tabs */
+/* Make headings readable on light backgrounds */
 main h1,
 main h2,
 main h3 {
-  color: #11424E !important;
-  opacity: 1 !important;
+  color: #11424E;
 }
 
-/* Keep white text inside dark teal (#11424E) or orange (#E87A24) header cards */
-main .bg-\[\#11424E\] h1,
-main .bg-\[\#11424E\] h2,
-main .bg-\[\#11424E\] h3,
-main .bg-\[\#11424E\] p,
-main .bg-\[\#11424E\] span,
-main .bg-teal-700 h1,
-main .bg-teal-700 h2,
-main .bg-teal-700 h3,
-main .bg-teal-700 p,
-main .bg-teal-700 span,
-main .bg-\[\#E87A24\] h2,
-main .bg-\[\#E87A24\] h3,
-main .bg-\[\#E87A24\] p,
-main .bg-\[\#E87A24\] span {
+/* Force crisp white text inside ALL dark teal & gradient cards */
+main [class*="11424E"] h1,
+main [class*="11424E"] h2,
+main [class*="11424E"] h3,
+main [class*="11424E"] p,
+main [class*="11424E"] span,
+main [class*="1B5E6E"] h1,
+main [class*="1B5E6E"] h2,
+main [class*="1B5E6E"] h3,
+main [class*="1B5E6E"] p,
+main [class*="1B5E6E"] span,
+main [class*="E87A24"] h3,
+main [class*="E87A24"] p,
+main [class*="E87A24"] span {
   color: #FFFFFF !important;
-  opacity: 1 !important;
-}
-
-/* Make subtitles and first-row descriptions dark and readable on light cards */
-main .bg-white p,
-main .bg-\[\#FBF5E6\] p {
-  color: #334155 !important;
   opacity: 1 !important;
 }
