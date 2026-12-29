@@ -245,6 +245,49 @@ export default function Dashboard({ lang, t, state, update }: Props) {
             <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
               {pick('🔥 Daily 30-Second Check-In', '🔥 தினசரி 30-வினாடி சரிபார்ப்பு')}
             </h3>
+                  <div className="rounded-2xl p-4 sm:p-5 border-2 shadow-sm" style={{ backgroundColor: '#FBF5E6', borderColor: '#E87A24' }}>
+        <div className="flex items-center gap-2 mb-3">
+          <Sparkles size={20} style={{ color: '#E87A24' }} />
+          <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
+            {pick('Smart Surplus Router', '💡 உபரிப் பண வழிகாட்டி (Smart Surplus Router)')}
+          </h3>
+        </div>
+        <div className="rounded-xl bg-white p-3.5 mb-3 border border-slate-200 flex items-center justify-between">
+          <span className="text-sm font-bold" style={{ color: '#11424E' }}>
+            {pick('Total Surplus Available:', 'மொத்த உபரிப் பணம்:')}
+          </span>
+          <span className="text-xl font-extrabold tabular-nums" style={{ color: '#E87A24' }}>
+            {formatMoney(totalSurplus, state.currency)}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
+            <p className="font-bold" style={{ color: '#99F6E4' }}>{pick('🛡️ Emergency Fund (50%)', '🛡️ அவசர நிதிக்கு (50%)')}</p>
+            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
+              {formatMoney(totalSurplus * 0.5, state.currency)}
+            </p>
+          </div>
+          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#1B5E6E', color: '#FFFFFF' }}>
+            <p className="font-bold" style={{ color: '#99F6E4' }}>{pick('🟢 Investments (30%)', '🟢 முதலீட்டுக்கு (30%)')}</p>
+            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
+              {formatMoney(totalSurplus * 0.3, state.currency)}
+            </p>
+          </div>
+          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#E87A24', color: '#FFFFFF' }}>
+            <p className="font-bold" style={{ color: '#FFEDD5' }}>{pick('⭐ Dream Goals (20%)', '⭐ கனவு இலக்குக்கு (20%)')}</p>
+            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
+              {formatMoney(totalSurplus * 0.2, state.currency)}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
+              {pick('🔥 Daily 30-Second Check-In', '🔥 தினசரி 30-வினாடி சரிபார்ப்பு')}
+            </h3>
             <span className="rounded-full px-3 py-1 text-xs font-extrabold" style={{ backgroundColor: '#E87A24', color: '#FFFFFF' }}>
               {completedCount} / 8
             </span>
@@ -275,7 +318,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
               );
             })}
           </div>
-        </Card>
+        </div>
 
         <div className="rounded-2xl p-5 shadow-sm flex flex-col justify-center" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
           <div className="flex items-center gap-2 mb-2">
@@ -299,9 +342,3 @@ export default function Dashboard({ lang, t, state, update }: Props) {
     </div>
   );
 }
-
-      
-    </div>
-  );
-}
-
