@@ -239,8 +239,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
           </div>
         </div>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="bg-white border border-slate-200">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
@@ -290,7 +289,8 @@ export default function Dashboard({ lang, t, state, update }: Props) {
             </div>
             <div className="text-sm space-y-1">
               <p className="text-xs" style={{ color: '#99F6E4' }}>{pick('Current Stage', 'தற்போதைய நிலை')}</p>
-                            {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
+              <p className="text-3xl font-extrabold" style={{ color: '#FBF5E6' }}>
+                {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
               </p>
             </div>
           </div>
@@ -300,6 +300,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
   );
 }
 
+      
     </div>
   );
 }
