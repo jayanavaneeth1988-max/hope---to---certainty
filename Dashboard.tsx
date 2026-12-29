@@ -340,6 +340,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
       </div>
     </div>
   </div>
-  </div>            
+  </div> 
+</div>      
 );
 }
