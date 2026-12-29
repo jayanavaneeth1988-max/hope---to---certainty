@@ -58,24 +58,24 @@ function ExpenseTable({
           >
             <TextInput
               value={item.label}
-              label={`${title} name`}
+              label="Category name"
               onChange={(v) => onChangeItem(item.id, { label: v })}
             />
             <MoneyInput
               value={item.planned}
               currency={currency}
-              label={`${item.label} planned`}
+              label="Planned amount"
               compact
               onChange={(v) => onChangeItem(item.id, { planned: v })}
             />
             <MoneyInput
               value={item.actual}
               currency={currency}
-              label={`${item.label} actual`}
+              label="Actual amount"
               compact
               onChange={(v) => onChangeItem(item.id, { actual: v })}
             />
-            <DeleteButton label={`${t('delete')} ${item.label}`} onClick={() => onDelete(item.id)} />
+            <DeleteButton label="Delete item" onClick={() => onDelete(item.id)} />
           </div>
         ))}
         <button
@@ -182,7 +182,6 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
 
   const essHandlers = makeHandlers('essentials');
   const lifeHandlers = makeHandlers('lifestyle');
-
   return (
     <div className="space-y-5 animate-fade-up">
       <Card className="bg-[#11424E] text-white border-2 border-[#E87A24]">
@@ -267,43 +266,100 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
           {investmentsList.map((item) => (
             <div
               key={item.id}
-className="grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_115px_115px_36px] gap-2 items-center"
->
-<TextInput
-value={item.label}
-label="Investment name"
-onChange={(v) => handleInvChange(item.id, { label: v })}
-/>
-<MoneyInput
-value={item.planned}
-currency={state.currency}
-label={${item.label} planned}
-compact
-onChange={(v) => handleInvChange(item.id, { planned: v })}
-/>
-<MoneyInput
-value={item.actual}
-currency={state.currency}
-label={${item.label} invested}
-compact
-onChange={(v) => handleInvChange(item.id, { actual: v })}
-/>
-<DeleteButton label={${t('delete')} ${item.label}} onClick={() => handleInvDelete(item.id)} />
-
-))}
-
- {t('addItem')}
-
-
-0
-? 'ring-2 ring-emerald-600 bg-white'
-: left < 0
-? 'ring-2 ring-red-600 bg-white'
-: 'bg-white'
-}
->
-);
-}
               className="grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_115px_115px_36px] gap-2 items-center"
             >
+              <TextInput
+                value={item.label}
+                label="Investment name"
+                onChange={(v) => handleInvChange(item.id, { label: v })}
+              />
+              <MoneyInput
+                value={item.planned}
+                currency={state.currency}
+                label="Investment planned"
+                compact
+                onChange={(v) => handleInvChange(item.id, { planned: v })}
+              />
+              <MoneyInput
+                value={item.actual}
+                currency={state.currency}
+                label="Investment actual"
+                compact
+                onChange={(v) => handleInvChange(item.id, { actual: v })}
+              />
+              <DeleteButton label="Delete investment" onClick={() => handleInvDelete(item.id)} />
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={handleInvAdd}
+            className="flex items-center gap-1.5 text-sm font-semibold text-[#11424E] hover:text-[#E87A24] transition mt-2 px-1"
+          >
+            <Plus size={15} /> {t('addItem')}
+          </button>
+        </div>
+      </Card>
+
+      <Card
+        className={
+          left === 0 && state.salary > 0
+            ? 'ring-2 ring-emerald-600 bg-white'
+            : left < 0
+              ? 'ring-2 ring-red-600 bg-white'
+              : 'bg-white'
+        }
+      >
+        <div className="flex items-center gap-2 mb-3">
+          <Scale size={18} className="text-[#11424E]" />
+          <h3 className="font-bold text-[#11424E]">{t('budgetSummary')}</h3>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+          <div className="rounded-lg bg-[#FBF5E6] px-3 py-2">
+            <p className="text-[11px] uppercase text-slate-500 font-medium">{t('allocated')}</p>
+            <p className="font-bold text-[#11424E] tabular-nums">
+              {formatMoney(allocated, state.currency)}
+            </p>
+          </div>
+          <div className="rounded-lg bg-[#FBF5E6] px-3 py-2">
+            <p className="text-[11px] uppercase text-slate-500 font-medium">
+              {pick('Investments', 'முதலீடுகள்')}
+            </p>
+            <p className="font-bold text-[#11424E] tabular-nums">
+              {formatMoney(investmentsPlanned, state.currency)}
+            </p>
+          </div>
+          <div className="rounded-lg bg-[#FBF5E6] px-3 py-2">
+            <p className="text-[11px] uppercase text-slate-500 font-medium">
+              {t('sinkingFundsShort')}
+            </p>
+            <p className="font-bold text-[#11424E] tabular-nums">
+              {formatMoney(sinkingMonthly, state.currency)}
+            </p>
+          </div>
+          <div className="rounded-lg bg-[#FBF5E6] px-3 py-2">
+            <p className="text-[11px] uppercase text-slate-500 font-medium">{t('dreamsShort')}</p>
+            <p className="font-bold text-[#11424E] tabular-nums">
+              {formatMoney(dreamSavings, state.currency)}
+            </p>
+          </div>
+        </div>
+        <div
+          className={`mt-3 rounded-xl px-4 py-3 text-center font-bold ${
+            left === 0 && state.salary > 0
+              ? 'bg-emerald-600 text-white'
+              : left < 0
+                ? 'bg-red-600 text-white'
+                : 'bg-[#E87A24] text-white'
+          }`}
+        >
+          {left === 0 && state.salary > 0
+            ? t('balanced')
+            : left < 0
+              ? t('overBudget')
+              : `${t('salaryLeft')}: ${formatMoney(Math.abs(left), state.currency)}`}
+        </div>
+      </Card>
+    </div>
+  );
+}
 
