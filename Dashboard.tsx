@@ -332,12 +332,13 @@ export default function Dashboard({ lang, t, state, update }: Props) {
             <div className="text-sm space-y-1">
               <p className="text-xs" style={{ color: '#99F6E4' }}>{pick('Current Stage', 'தற்போதைய நிலை')}</p>
               <p className="text-3xl font-extrabold" style={{ color: '#FBF5E6' }}>
-                {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
+             {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
               </p>
             </div>
           </div>
         </div>
       </div>
     </div>
-  );
+  </div>
+);
 }
