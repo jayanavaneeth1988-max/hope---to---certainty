@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import { LayoutDashboard, Wallet, PiggyBank, Shield, Sparkles, CalendarCheck, Languages, RotateCcw, CloudUpload, CloudOff, Cloud, BookOpen } from 'lucide-react';
+import { LayoutDashboard, Wallet, PiggyBank, Shield, Sparkles, CalendarCheck, Languages, RotateCcw, CloudUpload, CloudOff, Cloud, HelpCircle } from 'lucide-react';
 import Guide from './Guide';
-import { Card } from './ui';
 import Step1MonthlyBudget from './Step1MonthlyBudget';
 import Step2SinkingFunds from './Step2SinkingFunds';
 import Step3EmergencyFund from './Step3EmergencyFund';
@@ -12,23 +11,21 @@ import { useBudgetState } from './useBudgetState';
 import { makeT } from './i18n';
 import { CURRENCIES, CurrencyCode, Lang, roundStoredAmounts } from './types';
 
-type Tab = 'dashboard' | 'guide' | 'step1' | 'step2' | 'step3' | 'step4' | 'challenge';
+type Tab = 'dashboard' | 'step1' | 'step2' | 'step3' | 'step4' | 'challenge';
 
 const steps: { id: Tab; num: string; icon: typeof Wallet }[] = [
+  { id: 'dashboard', num: '', icon: LayoutDashboard },
   { id: 'step1', num: '1', icon: Wallet },
   { id: 'step2', num: '2', icon: PiggyBank },
   { id: 'step3', num: '3', icon: Shield },
   { id: 'step4', num: '4', icon: Sparkles },
-  { id: 'dashboard', num: '', icon: LayoutDashboard },
   { id: 'challenge', num: '', icon: CalendarCheck },
-  { id: 'guide', num: '', icon: BookOpen },
 ];
 
 export default function App() {
   const { state, update, reset, loading, saveStatus } = useBudgetState();
   const [lang, setLang] = useState<Lang>('en');
-  // பாப்-அப் மூடியவுடன் நேரடியாக சம்பளம் உள்ளிடும் Step 1 திறக்கும்
-  const [tab, setTab] = useState<Tab>('step1');
+  const [tab, setTab] = useState<Tab>('dashboard');
   const [showGuideModal, setShowGuideModal] = useState(true);
 
   useEffect(() => {
@@ -45,7 +42,6 @@ export default function App() {
 
   const stepLabels: Record<Tab, string> = {
     dashboard: t('dashboard'),
-    guide: t('guide'),
     step1: t('step1'),
     step2: t('step2'),
     step3: t('step3'),
@@ -59,7 +55,7 @@ export default function App() {
 
   const closeGuide = () => {
     setShowGuideModal(false);
-    setTab('step1');
+    setTab('dashboard');
   };
 
   const goStep1 = () => {
@@ -78,6 +74,15 @@ export default function App() {
             <p className="text-[11px] sm:text-xs text-teal-100 truncate">{t('tagline')}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowGuideModal(true)}
+              aria-label={t('guide')}
+              title={t('guide')}
+              className="rounded-lg bg-white/10 border border-white/20 p-1.5 text-white hover:bg-white/20 transition"
+            >
+              <HelpCircle size={16} />
+            </button>
             <select
               aria-label={t('currency')}
               value={state.currency}
@@ -142,17 +147,12 @@ export default function App() {
           </div>
         ) : (
           <>
+            {tab === 'dashboard' && <Dashboard t={t} state={state} lang={lang} update={update} />}
             {tab === 'step1' && <Step1MonthlyBudget {...stepProps} />}
             {tab === 'step2' && <Step2SinkingFunds {...stepProps} />}
             {tab === 'step3' && <Step3EmergencyFund {...stepProps} />}
             {tab === 'step4' && <Step4DreamPlanner {...stepProps} />}
-            {tab === 'dashboard' && <Dashboard t={t} state={state} lang={lang} update={update} />}
             {tab === 'challenge' && <Challenge {...stepProps} />}
-            {tab === 'guide' && (
-              <Card className="animate-fade-up">
-                <Guide lang={lang} onNavigate={setTab} />
-              </Card>
-            )}
           </>
         )}
       </main>
@@ -189,5 +189,4 @@ export default function App() {
     </div>
   );
 }
-
 
