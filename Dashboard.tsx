@@ -68,7 +68,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
   const totalSurplus = Math.max(0, unassigned) + wantsSavings;
 
   const pct = (val: number) =>
-    state.salary > 0 ? `${((val / state.salary) * 100).toFixed(1)}%` : '0.0%';
+    state.salary > 0 ? `${Math.round((val / state.salary) * 100)}%` : '0%';
 
   const buckets = [
     { name: pick('🔵 1. Needs', '🔵 1. அவசியம் (Needs)'), planned: essPlanned, actual: essActual, rule: '50%' },
@@ -91,37 +91,64 @@ export default function Dashboard({ lang, t, state, update }: Props) {
   return (
     <div className="space-y-5 animate-fade-up">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card className="bg-[#11424E] text-white border-0 p-4">
-          <p className="text-[11px] uppercase text-teal-200 font-semibold">{pick('Monthly Income', 'மாத வருமானம்')}</p>
-          <p className="text-xl font-extrabold mt-1 tabular-nums">{formatMoney(state.salary, state.currency)}</p>
-        </Card>
-        <Card className="bg-white border border-slate-200 p-4">
-          <p className="text-[11px] uppercase text-slate-500 font-semibold">{pick('Total Planned', 'மொத்த திட்டம்')}</p>
-          <p className="text-xl font-extrabold text-[#11424E] mt-1 tabular-nums">{formatMoney(totalPlanned, state.currency)}</p>
-        </Card>
-        <Card className="bg-white border border-slate-200 p-4">
-          <p className="text-[11px] uppercase text-slate-500 font-semibold">{pick('Unassigned', 'திட்டமிடாத பணம்')}</p>
-          <p className={`text-xl font-extrabold mt-1 tabular-nums ${unassigned < 0 ? 'text-red-600' : 'text-[#E87A24]'}`}>
+        <div className="rounded-2xl p-4 shadow-sm" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
+          <p className="text-[11px] uppercase font-bold" style={{ color: '#99F6E4' }}>
+            {pick('Monthly Income', 'மாத வருமானம்')}
+          </p>
+          <p className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
+            {formatMoney(state.salary, state.currency)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl p-4 bg-white border border-slate-200 shadow-sm">
+          <p className="text-[11px] uppercase font-bold text-slate-500">
+            {pick('Total Planned', 'மொத்த திட்டம்')}
+          </p>
+          <p className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums" style={{ color: '#11424E' }}>
+            {formatMoney(totalPlanned, state.currency)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl p-4 bg-white border border-slate-200 shadow-sm">
+          <p className="text-[11px] uppercase font-bold text-slate-500">
+            {pick('Unassigned Money', 'திட்டமிடாத பணம்')}
+          </p>
+          <p
+            className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums"
+            style={{ color: unassigned < 0 ? '#DC2626' : '#E87A24' }}
+          >
             {formatMoney(unassigned, state.currency)}
           </p>
-        </Card>
-        <Card className="bg-white border border-slate-200 p-4">
-          <p className="text-[11px] uppercase text-slate-500 font-semibold">{pick('Actual Spent/Saved', 'உண்மைச் செலவு/சேமிப்பு')}</p>
-          <p className="text-xl font-extrabold text-emerald-700 mt-1 tabular-nums">{formatMoney(totalActual, state.currency)}</p>
-        </Card>
+        </div>
+
+        <div className="rounded-2xl p-4 bg-white border border-slate-200 shadow-sm">
+          <p className="text-[11px] uppercase font-bold text-slate-500">
+            {pick('Actual Spent/Saved', 'உண்மைச் செலவு/சேமிப்பு')}
+          </p>
+          <p className="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums" style={{ color: '#047857' }}>
+            {formatMoney(totalActual, state.currency)}
+          </p>
+        </div>
       </div>
 
       <Card className="bg-white border border-slate-200 overflow-hidden">
-        <div className="flex items-center gap-2 mb-3">
-          <PieChart size={20} className="text-[#11424E]" />
-          <h3 className="font-extrabold text-[#11424E] text-base">
-            {pick('5-Bucket Money Allocation (50-15-20-10-5 Rule)', '5-பிரிவு பணப் பங்கீடு (50-15-20-10-5 விதி)')}
-          </h3>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2">
+            <PieChart size={20} style={{ color: '#11424E' }} />
+            <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
+              {pick('5-Bucket Money Allocation (50-15-20-10-5 Rule)', '5-பிரிவு பணப் பங்கீடு (50-15-20-10-5 விதி)')}
+            </h3>
+          </div>
+          {totalPlanned > state.salary && state.salary > 0 && (
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700">
+              {pick('Over 100%! Reduce Step 1/2/3', '100% தாண்டியது! படி 1-இல் குறைக்கவும்')}
+            </span>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="bg-[#11424E] text-white">
+              <tr style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
                 <th className="p-2.5">{pick('Category', 'பிரிவு')}</th>
                 <th className="p-2.5 text-right">{pick('Planned', 'திட்டம்')}</th>
                 <th className="p-2.5 text-right">{pick('Plan %', 'திட்ட %')}</th>
@@ -130,18 +157,18 @@ export default function Dashboard({ lang, t, state, update }: Props) {
                 <th className="p-2.5 text-right">{pick('Rule %', 'விதி %')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200">
               {buckets.map((b, i) => (
-                <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-[#FBF5E6]/50'}>
-                  <td className="p-2.5 font-bold text-[#11424E]">{b.name}</td>
-                  <td className="p-2.5 text-right tabular-nums">{formatMoney(b.planned, state.currency)}</td>
-                  <td className="p-2.5 text-right tabular-nums text-slate-600">{pct(b.planned)}</td>
-                  <td className="p-2.5 text-right tabular-nums">{formatMoney(b.actual, state.currency)}</td>
-                  <td className="p-2.5 text-right tabular-nums text-slate-600">{pct(b.actual)}</td>
-                  <td className="p-2.5 text-right tabular-nums font-bold text-[#E87A24]">{b.rule}</td>
+                <tr key={i} style={{ backgroundColor: i % 2 === 0 ? '#FFFFFF' : '#FBF5E6' }}>
+                  <td className="p-2.5 font-bold" style={{ color: '#11424E' }}>{b.name}</td>
+                  <td className="p-2.5 text-right tabular-nums text-slate-800">{formatMoney(b.planned, state.currency)}</td>
+                  <td className="p-2.5 text-right tabular-nums text-slate-700">{pct(b.planned)}</td>
+                  <td className="p-2.5 text-right tabular-nums text-slate-800">{formatMoney(b.actual, state.currency)}</td>
+                  <td className="p-2.5 text-right tabular-nums text-slate-700">{pct(b.actual)}</td>
+                  <td className="p-2.5 text-right tabular-nums font-bold" style={{ color: '#E87A24' }}>{b.rule}</td>
                 </tr>
               ))}
-              <tr className="bg-[#11424E] text-white font-bold">
+              <tr style={{ backgroundColor: totalPlanned > state.salary && state.salary > 0 ? '#B91C1C' : '#11424E', color: '#FFFFFF' }} className="font-bold">
                 <td className="p-2.5">{pick('TOTAL ALLOCATED', 'மொத்த ஒதுக்கீடு')}</td>
                 <td className="p-2.5 text-right tabular-nums">{formatMoney(totalPlanned, state.currency)}</td>
                 <td className="p-2.5 text-right tabular-nums">{pct(totalPlanned)}</td>
@@ -153,41 +180,50 @@ export default function Dashboard({ lang, t, state, update }: Props) {
           </table>
         </div>
       </Card>
-
-      <Card className="bg-[#FBF5E6] border-2 border-[#E87A24]">
-        <div className="flex items-center gap-2 mb-2">
-          <Sparkles size={20} className="text-[#E87A24]" />
-          <h3 className="font-extrabold text-[#11424E] text-base">
+      <div className="rounded-2xl p-4 sm:p-5 border-2 shadow-sm" style={{ backgroundColor: '#FBF5E6', borderColor: '#E87A24' }}>
+        <div className="flex items-center gap-2 mb-3">
+          <Sparkles size={20} style={{ color: '#E87A24' }} />
+          <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
             {pick('Smart Surplus Router', '💡 உபரிப் பண வழிகாட்டி (Smart Surplus Router)')}
           </h3>
         </div>
-        <div className="rounded-xl bg-white p-3 mb-3 border border-[#E87A24]/30 flex items-center justify-between">
-          <span className="text-sm font-bold text-[#11424E]">{pick('Total Surplus Available:', 'மொத்த உபரிப் பணம்:')}</span>
-          <span className="text-lg font-extrabold text-[#E87A24] tabular-nums">{formatMoney(totalSurplus, state.currency)}</span>
+        <div className="rounded-xl bg-white p-3.5 mb-3 border border-slate-200 flex items-center justify-between">
+          <span className="text-sm font-bold" style={{ color: '#11424E' }}>
+            {pick('Total Surplus Available:', 'மொத்த உபரிப் பணம்:')}
+          </span>
+          <span className="text-xl font-extrabold tabular-nums" style={{ color: '#E87A24' }}>
+            {formatMoney(totalSurplus, state.currency)}
+          </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div className="rounded-lg bg-[#11424E] text-white p-3">
-            <p className="text-teal-200 font-semibold">{pick('🛡️ Emergency Fund (50%)', '🛡️ அவசர நிதிக்கு (50%)')}</p>
-            <p className="text-base font-extrabold mt-1 tabular-nums">{formatMoney(totalSurplus * 0.5, state.currency)}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
+            <p className="font-bold" style={{ color: '#99F6E4' }}>{pick('🛡️ Emergency Fund (50%)', '🛡️ அவசர நிதிக்கு (50%)')}</p>
+            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
+              {formatMoney(totalSurplus * 0.5, state.currency)}
+            </p>
           </div>
-          <div className="rounded-lg bg-[#1B5E6E] text-white p-3">
-            <p className="text-teal-200 font-semibold">{pick('🟢 Investments (30%)', '🟢 முதலீட்டுக்கு (30%)')}</p>
-            <p className="text-base font-extrabold mt-1 tabular-nums">{formatMoney(totalSurplus * 0.3, state.currency)}</p>
+          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#1B5E6E', color: '#FFFFFF' }}>
+            <p className="font-bold" style={{ color: '#99F6E4' }}>{pick('🟢 Investments (30%)', '🟢 முதலீட்டுக்கு (30%)')}</p>
+            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
+              {formatMoney(totalSurplus * 0.3, state.currency)}
+            </p>
           </div>
-          <div className="rounded-lg bg-[#E87A24] text-white p-3">
-            <p className="text-orange-100 font-semibold">{pick('⭐ Dream Goals (20%)', '⭐ கனவு இலக்குக்கு (20%)')}</p>
-            <p className="text-base font-extrabold mt-1 tabular-nums">{formatMoney(totalSurplus * 0.2, state.currency)}</p>
+          <div className="rounded-xl p-3.5" style={{ backgroundColor: '#E87A24', color: '#FFFFFF' }}>
+            <p className="font-bold" style={{ color: '#FFEDD5' }}>{pick('⭐ Dream Goals (20%)', '⭐ கனவு இலக்குக்கு (20%)')}</p>
+            <p className="text-lg font-extrabold mt-1 tabular-nums" style={{ color: '#FFFFFF' }}>
+              {formatMoney(totalSurplus * 0.2, state.currency)}
+            </p>
           </div>
         </div>
-      </Card>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="bg-white border border-slate-200">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-extrabold text-[#11424E] text-base">
+            <h3 className="font-extrabold text-base" style={{ color: '#11424E' }}>
               {pick('🔥 Daily 30-Second Check-In', '🔥 தினசரி 30-வினாடி சரிபார்ப்பு')}
             </h3>
-            <span className="rounded-full bg-[#E87A24] px-3 py-1 text-xs font-extrabold text-white">
+            <span className="rounded-full px-3 py-1 text-xs font-extrabold" style={{ backgroundColor: '#E87A24', color: '#FFFFFF' }}>
               {completedCount} / 8
             </span>
           </div>
@@ -199,54 +235,46 @@ export default function Dashboard({ lang, t, state, update }: Props) {
                   key={item.id}
                   type="button"
                   onClick={() => toggleDaily(item.id)}
-                  className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left text-xs sm:text-sm transition border ${
-                    checked
-                      ? 'bg-[#FBF5E6] border-[#E87A24]/50 text-[#11424E] font-bold'
-                      : 'bg-slate-50 border-slate-100 text-slate-600 hover:bg-slate-100'
-                  }`}
+                  className="w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left text-xs sm:text-sm transition border"
+                  style={{
+                    backgroundColor: checked ? '#FBF5E6' : '#F8FAFC',
+                    borderColor: checked ? '#E87A24' : '#E2E8F0',
+                    color: '#11424E',
+                    fontWeight: checked ? 700 : 500,
+                  }}
                 >
-                  {checked ? <CheckSquare size={18} className="text-[#E87A24] shrink-0" /> : <Square size={18} className="text-slate-400 shrink-0" />}
-                  <span>{lang === 'ta' ? item.ta : item.en}</span>
+                  {checked ? (
+                    <CheckSquare size={18} style={{ color: '#E87A24' }} className="shrink-0" />
+                  ) : (
+                    <Square size={18} style={{ color: '#64748B' }} className="shrink-0" />
+                  )}
+                  <span style={{ color: '#11424E' }}>{lang === 'ta' ? item.ta : item.en}</span>
                 </button>
               );
             })}
           </div>
         </Card>
 
-        <Card className="bg-gradient-to-br from-[#11424E] to-[#1B5E6E] text-white border-0">
+        <div className="rounded-2xl p-5 shadow-sm flex flex-col justify-center" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
           <div className="flex items-center gap-2 mb-2">
-            <Award size={20} className="text-[#E87A24]" />
-            <h3 className="font-bold">{t('hopeVsCertainty')}</h3>
+            <Award size={20} style={{ color: '#E87A24' }} />
+            <h3 className="font-bold text-base" style={{ color: '#FFFFFF' }}>{t('hopeVsCertainty')}</h3>
           </div>
-          <p className="text-xs text-teal-100 mb-4">{t('scoreIntro')}</p>
+          <p className="text-xs mb-5" style={{ color: '#CCFBF1' }}>{t('scoreIntro')}</p>
           <div className="flex items-center gap-4">
-            <div className="relative h-24 w-24 shrink-0">
-              <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
-                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="8" />
-                <circle
-                  cx="40"
-                  cy="40"
-                  r="34"
-                  fill="none"
-                  stroke="#E87A24"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeDasharray={`${(score / 100) * 2 * Math.PI * 34} ${2 * Math.PI * 34}`}
-                />
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center text-2xl font-bold">{score}</div>
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4" style={{ borderColor: '#E87A24', color: '#FFFFFF' }}>
+              <span className="text-2xl font-extrabold">{score}</span>
             </div>
             <div className="text-sm space-y-1">
-              <p className="text-teal-200 text-xs">{pick('Current Stage', 'தற்போதைய நிலை')}</p>
-              <p className="text-3xl font-extrabold text-[#FBF5E6]">
+              <p className="text-xs" style={{ color: '#99F6E4' }}>{pick('Current Stage', 'தற்போதைய நிலை')}</p>
+              <p className="text-3xl font-extrabold" style={{ color: '#FBF5E6' }}>
                 {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
               </p>
             </div>
           </div>
-        </Card>
+        </div>
       </div>
     </div>
   );
 }
-
 
