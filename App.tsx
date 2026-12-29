@@ -15,19 +15,20 @@ import { CURRENCIES, CurrencyCode, Lang, roundStoredAmounts } from './types';
 type Tab = 'dashboard' | 'guide' | 'step1' | 'step2' | 'step3' | 'step4' | 'challenge';
 
 const steps: { id: Tab; num: string; icon: typeof Wallet }[] = [
-  { id: 'dashboard', num: '', icon: LayoutDashboard },
-  { id: 'guide', num: '', icon: BookOpen },
   { id: 'step1', num: '1', icon: Wallet },
   { id: 'step2', num: '2', icon: PiggyBank },
   { id: 'step3', num: '3', icon: Shield },
   { id: 'step4', num: '4', icon: Sparkles },
+  { id: 'dashboard', num: '', icon: LayoutDashboard },
   { id: 'challenge', num: '', icon: CalendarCheck },
+  { id: 'guide', num: '', icon: BookOpen },
 ];
 
 export default function App() {
   const { state, update, reset, loading, saveStatus } = useBudgetState();
   const [lang, setLang] = useState<Lang>('en');
-  const [tab, setTab] = useState<Tab>('dashboard');
+  // பாப்-அப் மூடியவுடன் நேரடியாக சம்பளம் உள்ளிடும் Step 1 திறக்கும்
+  const [tab, setTab] = useState<Tab>('step1');
   const [showGuideModal, setShowGuideModal] = useState(true);
 
   useEffect(() => {
@@ -58,10 +59,11 @@ export default function App() {
 
   const closeGuide = () => {
     setShowGuideModal(false);
+    setTab('step1');
   };
 
   const goStep1 = () => {
-    closeGuide();
+    setShowGuideModal(false);
     setTab('step1');
   };
 
@@ -140,17 +142,17 @@ export default function App() {
           </div>
         ) : (
           <>
-            {tab === 'dashboard' && <Dashboard t={t} state={state} lang={lang} />}
+            {tab === 'step1' && <Step1MonthlyBudget {...stepProps} />}
+            {tab === 'step2' && <Step2SinkingFunds {...stepProps} />}
+            {tab === 'step3' && <Step3EmergencyFund {...stepProps} />}
+            {tab === 'step4' && <Step4DreamPlanner {...stepProps} />}
+            {tab === 'dashboard' && <Dashboard t={t} state={state} lang={lang} update={update} />}
+            {tab === 'challenge' && <Challenge {...stepProps} />}
             {tab === 'guide' && (
               <Card className="animate-fade-up">
                 <Guide lang={lang} onNavigate={setTab} />
               </Card>
             )}
-            {tab === 'step1' && <Step1MonthlyBudget {...stepProps} />}
-            {tab === 'step2' && <Step2SinkingFunds {...stepProps} />}
-            {tab === 'step3' && <Step3EmergencyFund {...stepProps} />}
-            {tab === 'step4' && <Step4DreamPlanner {...stepProps} />}
-            {tab === 'challenge' && <Challenge {...stepProps} />}
           </>
         )}
       </main>
@@ -187,4 +189,5 @@ export default function App() {
     </div>
   );
 }
+
 
