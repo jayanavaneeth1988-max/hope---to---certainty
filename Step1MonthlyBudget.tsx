@@ -1,7 +1,7 @@
-import { Home, ShoppingBag, Plus, Scale } from 'lucide-react';
-import { Card, MoneyInput, TextInput, formatMoney, DeleteButton, useNumberDraft } from './ui';
-import { makeT, StringKey } from '@/lib/i18n';
-import { BudgetState, ExpenseItem, Lang, makeId } from '@/lib/types';
+import { Home, ShoppingBag, Plus, Scale, TrendingUp } from 'lucide-react';
+import { Card, MoneyInput, TextInput, formatMoney, DeleteButton } from './ui';
+import { StringKey } from './i18n';
+import { BudgetState, ExpenseItem, InvestmentItem, Lang, makeId, defaultInvestments } from './types';
 
 interface Props {
   lang: Lang;
@@ -15,7 +15,6 @@ function ExpenseTable({
   icon,
   items,
   tone,
-  lang,
   t,
   currency,
   onChangeItem,
@@ -26,32 +25,27 @@ function ExpenseTable({
   icon: React.ReactNode;
   items: ExpenseItem[];
   tone: 'teal' | 'orange';
-  lang: Lang;
   t: (k: StringKey) => string;
   currency: BudgetState['currency'];
   onChangeItem: (id: string, patch: Partial<ExpenseItem>) => void;
   onAdd: () => void;
   onDelete: (id: string) => void;
 }) {
-  const headerBg = tone === 'teal' ? 'bg-teal-700' : 'bg-ember-400';
+  const headerBg = tone === 'teal' ? 'bg-[#11424E]' : 'bg-[#E87A24]';
   const totalPlanned = items.reduce((s, i) => s + i.planned, 0);
   const totalActual = items.reduce((s, i) => s + i.actual, 0);
 
   return (
-    <Card>
+    <Card className="bg-white border border-slate-200">
       <div className="flex items-center gap-2 mb-4">
-        <div
-          className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${
-            tone === 'teal' ? 'bg-teal-700' : 'bg-ember-400'
-          }`}
-        >
+        <div className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${headerBg}`}>
           {icon}
         </div>
-        <h3 className="text-base sm:text-lg font-bold text-teal-700">{title}</h3>
+        <h3 className="text-base sm:text-lg font-bold text-[#11424E]">{title}</h3>
       </div>
 
       <div className="space-y-2">
-        <div className={`grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_110px_110px_36px] gap-2 px-1 py-1.5 rounded-lg ${headerBg} text-white text-[11px] font-semibold`}>
+        <div className={`grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_115px_115px_36px] gap-2 px-2 py-2 rounded-lg ${headerBg} text-white text-[11px] font-semibold`}>
           <span>{t('category')}</span>
           <span className="text-right">{t('planned')}</span>
           <span className="text-right">{t('actual')}</span>
@@ -60,7 +54,7 @@ function ExpenseTable({
         {items.map((item) => (
           <div
             key={item.id}
-            className="grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_110px_110px_36px] gap-2 items-center"
+            className="grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_115px_115px_36px] gap-2 items-center"
           >
             <TextInput
               value={item.label}
@@ -87,22 +81,22 @@ function ExpenseTable({
         <button
           type="button"
           onClick={onAdd}
-          className="flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-600 transition mt-1 px-1"
+          className="flex items-center gap-1.5 text-sm font-semibold text-[#11424E] hover:text-[#E87A24] transition mt-2 px-1"
         >
           <Plus size={15} /> {t('addItem')}
         </button>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-lg bg-slate-50 px-3 py-2">
+        <div className="rounded-lg bg-[#FBF5E6] px-3 py-2 border border-[#11424E]/15">
           <p className="text-[11px] uppercase tracking-wide text-slate-500 font-medium">{t('totalPlanned')}</p>
-          <p className="font-bold text-teal-700 tabular-nums">{formatMoney(totalPlanned, currency)}</p>
+          <p className="font-bold text-[#11424E] tabular-nums">{formatMoney(totalPlanned, currency)}</p>
         </div>
         <div
           className={`rounded-lg px-3 py-2 ${
             totalActual > totalPlanned && totalPlanned > 0
-              ? 'bg-hope-red/10 text-hope-red'
-              : 'bg-teal-50 text-teal-700'
+              ? 'bg-red-50 text-red-700 border border-red-200'
+              : 'bg-teal-50 text-[#11424E] border border-teal-200'
           }`}
         >
           <p className="text-[11px] uppercase tracking-wide font-medium opacity-75">{t('totalActual')}</p>
@@ -114,17 +108,18 @@ function ExpenseTable({
 }
 
 export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
+  const pick = (en: string, ta: string) => (lang === 'ta' ? ta : en);
+  const investmentsList = state.investments && state.investments.length > 0 ? state.investments : defaultInvestments();
+
   const sinkingMonthly = state.sinkingFunds.reduce((s, f) => s + (f.total > 0 && f.month > 0 ? f.total / f.month : 0), 0);
   const essentialsPlanned = state.essentials.reduce((s, i) => s + i.planned, 0);
   const lifestylePlanned = state.lifestyle.reduce((s, i) => s + i.planned, 0);
+  const investmentsPlanned = investmentsList.reduce((s, i) => s + i.planned, 0);
   const emergency = state.emergencyMonthly;
   const dreamSavings = state.dreams.reduce((s, d) => s + (d.price > 0 && d.months > 0 ? d.price / d.months : 0), 0);
 
-  const allocated = essentialsPlanned + lifestylePlanned + sinkingMonthly + emergency + dreamSavings;
+  const allocated = essentialsPlanned + lifestylePlanned + investmentsPlanned + sinkingMonthly + emergency + dreamSavings;
   const left = state.salary - allocated;
-
-  const setItems = (key: 'essentials' | 'lifestyle', items: ExpenseItem[]) =>
-    update((prev) => ({ ...prev, [key]: items }));
 
   const makeHandlers = (key: 'essentials' | 'lifestyle') => ({
     onChangeItem: (id: string, patch: Partial<ExpenseItem>) =>
@@ -141,29 +136,65 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
       update((prev) => ({ ...prev, [key]: prev[key].filter((i) => i.id !== id) })),
   });
 
+  const handleInvChange = (id: string, patch: Partial<InvestmentItem>) => {
+    update((prev) => {
+      const current = prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
+      return {
+        ...prev,
+        investments: current.map((i) => (i.id === id ? { ...i, ...patch } : i)),
+      };
+    });
+  };
+
+  const handleInvAdd = () => {
+    update((prev) => {
+      const current = prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
+      return {
+        ...prev,
+        investments: [...current, { id: makeId(), label: '', planned: 0, actual: 0, totalPortfolio: 0 }],
+      };
+    });
+  };
+
+  const handleInvDelete = (id: string) => {
+    update((prev) => {
+      const current = prev.investments && prev.investments.length > 0 ? prev.investments : defaultInvestments();
+      return {
+        ...prev,
+        investments: current.filter((i) => i.id !== id),
+      };
+    });
+  };
+
   const essHandlers = makeHandlers('essentials');
   const lifeHandlers = makeHandlers('lifestyle');
-  const salaryDraft = useNumberDraft(state.salary, (v) =>
-    update((prev) => ({ ...prev, salary: v }))
-  );
 
   return (
     <div className="space-y-5 animate-fade-up">
-      <Card className="bg-teal-700 text-white border-0">
+      {/* மாத வருமானம் உள்ளீட்டுப் பெட்டி — நேரடியாக டைப் செய்யும் வகையில் சரிசெய்யப்பட்டுள்ளது */}
+      <Card className="bg-[#11424E] text-white border-2 border-[#E87A24]">
         <label className="block">
-          <span className="text-sm font-medium text-teal-100">{t('monthlySalary')}</span>
-          <div className="mt-2 flex items-center gap-2 rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 focus-within:bg-white/15 transition">
-            <span className="text-xl font-bold">{formatMoney(0, state.currency).replace(/[\d.,]/g, '')}</span>
+          <span className="text-sm font-bold text-[#FBF5E6]">{t('monthlySalary')}</span>
+          <p className="text-xs text-teal-200 mt-0.5">
+            {pick('Type your exact monthly take-home income below:', 'உங்கள் மாத நிகர சம்பளத்தைக் கீழே டைப் செய்யுங்கள்:')}
+          </p>
+          <div className="mt-2.5 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 border-2 border-[#E87A24]">
+            <span className="text-xl font-extrabold text-[#11424E]">
+              {formatMoney(0, state.currency).replace(/[\d.,]/g, '')}
+            </span>
             <input
-              type="text"
-              inputMode="decimal"
-              value={salaryDraft.text}
-              placeholder="0"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              step="100"
+              value={state.salary === 0 ? '' : state.salary}
+              placeholder="50000"
               aria-label={t('monthlySalary')}
-              onChange={(e) => salaryDraft.handleChange(e.target.value)}
-              onFocus={salaryDraft.handleFocus}
-              onBlur={salaryDraft.handleBlur}
-              className="w-full bg-transparent text-2xl font-bold text-white placeholder-white/40 outline-none tabular-nums"
+              onChange={(e) => {
+                const val = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value));
+                update((prev) => ({ ...prev, salary: isNaN(val) ? 0 : val }));
+              }}
+              className="w-full bg-transparent text-2xl font-extrabold text-[#11424E] placeholder-slate-300 outline-none tabular-nums"
             />
           </div>
         </label>
@@ -174,7 +205,6 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
         icon={<Home size={18} />}
         items={state.essentials}
         tone="teal"
-        lang={lang}
         t={t}
         currency={state.currency}
         {...essHandlers}
@@ -185,47 +215,37 @@ export default function Step1MonthlyBudget({ lang, t, state, update }: Props) {
         icon={<ShoppingBag size={18} />}
         items={state.lifestyle}
         tone="orange"
-        lang={lang}
         t={t}
         currency={state.currency}
         {...lifeHandlers}
       />
 
-      <Card className={left === 0 ? 'ring-2 ring-hope-green' : left < 0 ? 'ring-2 ring-hope-red' : ''}>
-        <div className="flex items-center gap-2 mb-3">
-          <Scale size={18} className="text-teal-700" />
-          <h3 className="font-bold text-teal-700">{t('budgetSummary')}</h3>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
-          <div className="rounded-lg bg-slate-50 px-3 py-2">
-            <p className="text-[11px] uppercase text-slate-500 font-medium">{t('allocated')}</p>
-            <p className="font-bold tabular-nums">{formatMoney(allocated, state.currency)}</p>
+      {/* சேமிப்பு & முதலீடுகள் (Excel தாள் 3) */}
+      <Card className="bg-white border border-slate-200">
+        <div className="flex items-center gap-2 mb-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#11424E] text-white">
+            <TrendingUp size={18} />
           </div>
-          <div className="rounded-lg bg-slate-50 px-3 py-2">
-            <p className="text-[11px] uppercase text-slate-500 font-medium">{t('sinkingFundsShort')}</p>
-            <p className="font-bold tabular-nums">{formatMoney(sinkingMonthly, state.currency)}</p>
-          </div>
-          <div className="rounded-lg bg-slate-50 px-3 py-2">
-            <p className="text-[11px] uppercase text-slate-500 font-medium">{t('dreamsShort')}</p>
-            <p className="font-bold tabular-nums">{formatMoney(dreamSavings, state.currency)}</p>
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-[#11424E]">
+              {pick('Savings & Investments (SIP, Gold, RD)', 'சேமிப்பு & முதலீடுகள் (SIP, தங்கம், RD)')}
+            </h3>
+            <p className="text-xs text-slate-500">
+              {pick('Pay yourself first — track monthly investments', 'முதலில் உங்களுக்குச் சேமியுங்கள் — மாதாந்திர முதலீடுகளைக் கண்காணியுங்கள்')}
+            </p>
           </div>
         </div>
-        <div
-          className={`mt-3 rounded-xl px-4 py-3 text-center font-bold ${
-            left === 0 && state.salary > 0
-              ? 'bg-hope-green text-white'
-              : left < 0
-                ? 'bg-hope-red text-white'
-                : 'bg-ember-50 text-ember-600'
-          }`}
-        >
-          {left === 0 && state.salary > 0
-            ? t('balanced')
-            : left < 0
-              ? t('overBudget')
-              : `${t('salaryLeft')}: ${formatMoney(Math.abs(left), state.currency)}`}
-        </div>
-      </Card>
-    </div>
-  );
-}
+
+        <div className="space-y-2">
+          <div className="grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_115px_115px_36px] gap-2 px-2 py-2 rounded-lg bg-[#11424E] text-white text-[11px] font-semibold">
+            <span>{pick('Investment Type', 'முதலீட்டு வகை')}</span>
+            <span className="text-right">{t('planned')}</span>
+            <span className="text-right">{pick('Invested', 'முதலீடு')}</span>
+            <span />
+          </div>
+          {investmentsList.map((item) => (
+            <div
+              key={item.id}
+              className="grid grid-cols-[1fr_88px_88px_32px] sm:grid-cols-[1fr_115px_115px_36px] gap-2 items-center"
+            >
+
