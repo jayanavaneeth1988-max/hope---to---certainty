@@ -8,6 +8,25 @@ body {
   font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
 }
 
+/* Fix dark teal header cards across Step 1, Step 2, Step 3 & Step 4 */
+.bg-\[\#11424E\],
+.bg-teal-700 {
+  background-color: #11424e !important;
+  color: #ffffff !important;
+}
+
+.bg-\[\#11424E\] h2,
+.bg-\[\#11424E\] h3,
+.bg-teal-700 h2,
+.bg-teal-700 h3 {
+  color: #fbf5e6 !important;
+}
+
+.bg-\[\#11424E\] p,
+.bg-teal-700 p {
+  color: #ccfbf1 !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
