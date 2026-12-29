@@ -293,7 +293,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
               <p className="text-3xl font-extrabold" style={{ color: '#FBF5E6' }}>
                 {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
               </p>
-            </div>
+            </card>
           </div>
         </div>
       </div>
