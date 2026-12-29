@@ -89,7 +89,6 @@ export default function Dashboard({ lang, t, state, update }: Props) {
     }));
   };
   return (
-      return (
     <div className="space-y-5 animate-fade-up">
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="rounded-2xl p-4 shadow-sm" style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}>
