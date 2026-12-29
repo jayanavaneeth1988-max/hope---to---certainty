@@ -1,4 +1,4 @@
-import { Award, PieChart, Sparkles, CheckSquare, Square, ArrowRight } from 'lucide-react';
+import { Award, PieChart, Sparkles, CheckSquare, Square } from 'lucide-react';
 import { Card, formatMoney } from './ui';
 import { StringKey } from './i18n';
 import { BudgetState, Lang, defaultInvestments } from './types';
@@ -88,7 +88,6 @@ export default function Dashboard({ lang, t, state, update }: Props) {
       dailyChecks: { ...(prev.dailyChecks || {}), [id]: !checks[id] },
     }));
   };
-
   return (
     <div className="space-y-5 animate-fade-up">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -172,10 +171,82 @@ export default function Dashboard({ lang, t, state, update }: Props) {
             <p className="text-base font-extrabold mt-1 tabular-nums">{formatMoney(totalSurplus * 0.5, state.currency)}</p>
           </div>
           <div className="rounded-lg bg-[#1B5E6E] text-white p-3">
-{pick('🟢 Investments (30%)', '🟢 முதலீட்டுக்கு (30%)')}
-{formatMoney(totalSurplus * 0.3, state.currency)}
-{pick('⭐ Dream Goals (20%)', '⭐ கனவு இலக்குக்கு (20%)')}
-{formatMoney(totalSurplus * 0.2, state.currency)}
-{t('scoreIntro')}
-);
+            <p className="text-teal-200 font-semibold">{pick('🟢 Investments (30%)', '🟢 முதலீட்டுக்கு (30%)')}</p>
+            <p className="text-base font-extrabold mt-1 tabular-nums">{formatMoney(totalSurplus * 0.3, state.currency)}</p>
+          </div>
+          <div className="rounded-lg bg-[#E87A24] text-white p-3">
+            <p className="text-orange-100 font-semibold">{pick('⭐ Dream Goals (20%)', '⭐ கனவு இலக்குக்கு (20%)')}</p>
+            <p className="text-base font-extrabold mt-1 tabular-nums">{formatMoney(totalSurplus * 0.2, state.currency)}</p>
+          </div>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card className="bg-white border border-slate-200">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-extrabold text-[#11424E] text-base">
+              {pick('🔥 Daily 30-Second Check-In', '🔥 தினசரி 30-வினாடி சரிபார்ப்பு')}
+            </h3>
+            <span className="rounded-full bg-[#E87A24] px-3 py-1 text-xs font-extrabold text-white">
+              {completedCount} / 8
+            </span>
+          </div>
+          <div className="space-y-2">
+            {DAILY_ITEMS.map((item) => {
+              const checked = Boolean(checks[item.id]);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => toggleDaily(item.id)}
+                  className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left text-xs sm:text-sm transition border ${
+                    checked
+                      ? 'bg-[#FBF5E6] border-[#E87A24]/50 text-[#11424E] font-bold'
+                      : 'bg-slate-50 border-slate-100 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {checked ? <CheckSquare size={18} className="text-[#E87A24] shrink-0" /> : <Square size={18} className="text-slate-400 shrink-0" />}
+                  <span>{lang === 'ta' ? item.ta : item.en}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-[#11424E] to-[#1B5E6E] text-white border-0">
+          <div className="flex items-center gap-2 mb-2">
+            <Award size={20} className="text-[#E87A24]" />
+            <h3 className="font-bold">{t('hopeVsCertainty')}</h3>
+          </div>
+          <p className="text-xs text-teal-100 mb-4">{t('scoreIntro')}</p>
+          <div className="flex items-center gap-4">
+            <div className="relative h-24 w-24 shrink-0">
+              <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="8" />
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="34"
+                  fill="none"
+                  stroke="#E87A24"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(score / 100) * 2 * Math.PI * 34} ${2 * Math.PI * 34}`}
+                />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center text-2xl font-bold">{score}</div>
+            </div>
+            <div className="text-sm space-y-1">
+              <p className="text-teal-200 text-xs">{pick('Current Stage', 'தற்போதைய நிலை')}</p>
+              <p className="text-3xl font-extrabold text-[#FBF5E6]">
+                {score < 40 ? pick('Hope', 'நம்பிக்கை') : score < 75 ? pick('Progress', 'முன்னேற்றம்') : pick('Certainty', 'உறுதி')}
+              </p>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
 }
+
+
