@@ -290,6 +290,7 @@ export default function Dashboard({ lang, t, state, update }: Props) {
           </div>
         </div>
       </div>
+      <MoneyLeakAndHealth lang={lang} state={state} />
     </div>
   );
 }
