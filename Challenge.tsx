@@ -39,7 +39,6 @@ const DAYS_30 = [
   { id: 'd29', en: 'Day 29: Plan next month’s zero-based budget', ta: 'நாள் 29: அடுத்த மாதத் திட்டத்தைப் போடுங்கள்' },
   { id: 'd30', en: 'Day 30: Celebrate & share this challenge with 1 friend!', ta: 'நாள் 30: கொண்டாடுங்கள், ஒரு நண்பருக்கு இந்தச் சவாலைப் பகிருங்கள்' },
 ];
-
 export default function Challenge({ lang, state, update }: Props) {
   const pick = (en: string, ta: string) => (lang === 'ta' ? ta : en);
   const doneCount = DAYS_30.filter((d) => state.checklist[d.id]).length;
@@ -92,8 +91,9 @@ export default function Challenge({ lang, state, update }: Props) {
               <span>{lang === 'ta' ? d.ta : d.en}</span>
             </button>
           );
-      })}
+        })}
+      </div>
     </div>
-     </div>  
   );
 }
+
