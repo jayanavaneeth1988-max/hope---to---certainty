@@ -10,7 +10,7 @@ interface Props {
   update: (updater: (prev: BudgetState) => BudgetState) => void;
 }
 
-const MONTH_OPTIONS =;
+const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 export default function Step2SinkingFunds({ lang, t, state, update }: Props) {
   const pick = (en: string, ta: string) => (lang === 'ta' ? ta : en);
