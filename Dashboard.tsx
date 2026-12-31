@@ -2,7 +2,7 @@ import { Award, PieChart, Sparkles, CheckSquare, Square } from 'lucide-react';
 import { formatMoney } from './ui';
 import { StringKey } from './i18n';
 import { BudgetState, Lang, defaultInvestments } from './types';
-
+import MoneyLeakAndHealth from './MoneyLeakAndHealth';
 interface Props {
   lang: Lang;
   t: (k: StringKey) => string;
