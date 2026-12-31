@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
-import { LayoutDashboard, Wallet, PiggyBank, Shield, Sparkles, CalendarCheck, Languages, RotateCcw, CloudUpload, CloudOff, Cloud, HelpCircle } from 'lucide-react';
+import { LayoutDashboard, Wallet, PiggyBank, Shield, Sparkles, Landmark, CalendarCheck, Languages, RotateCcw, CloudUpload, CloudOff, Cloud, HelpCircle } from 'lucide-react';
 import Guide from './Guide';
 import Step1MonthlyBudget from './Step1MonthlyBudget';
 import Step2SinkingFunds from './Step2SinkingFunds';
 import Step3EmergencyFund from './Step3EmergencyFund';
 import Step4DreamPlanner from './Step4DreamPlanner';
+import DebtPlanner from './DebtPlanner';
 import Dashboard from './Dashboard';
 import Challenge from './Challenge';
 import { useBudgetState } from './useBudgetState';
 import { makeT } from './i18n';
 import { CURRENCIES, CurrencyCode, Lang, roundStoredAmounts } from './types';
 
-type Tab = 'dashboard' | 'step1' | 'step2' | 'step3' | 'step4' | 'challenge';
+type Tab = 'dashboard' | 'step1' | 'step2' | 'step3' | 'step4' | 'debt' | 'challenge';
 
 const steps: { id: Tab; num: string; icon: typeof Wallet }[] = [
   { id: 'dashboard', num: '', icon: LayoutDashboard },
@@ -19,6 +20,7 @@ const steps: { id: Tab; num: string; icon: typeof Wallet }[] = [
   { id: 'step2', num: '2', icon: PiggyBank },
   { id: 'step3', num: '3', icon: Shield },
   { id: 'step4', num: '4', icon: Sparkles },
+  { id: 'debt', num: '', icon: Landmark },
   { id: 'challenge', num: '', icon: CalendarCheck },
 ];
 
@@ -46,11 +48,11 @@ export default function App() {
     step2: t('step2'),
     step3: t('step3'),
     step4: t('step4'),
+    debt: lang === 'ta' ? 'கடன் திட்டம்' : 'Debt Plan',
     challenge: t('challenge'),
   };
 
   const SaveIcon = saveStatus === 'saved' ? Cloud : saveStatus === 'error' ? CloudOff : CloudUpload;
-
   const stepProps = { lang, t, state, update };
 
   const closeGuide = () => {
@@ -152,6 +154,7 @@ export default function App() {
             {tab === 'step2' && <Step2SinkingFunds {...stepProps} />}
             {tab === 'step3' && <Step3EmergencyFund {...stepProps} />}
             {tab === 'step4' && <Step4DreamPlanner {...stepProps} />}
+            {tab === 'debt' && <DebtPlanner {...stepProps} />}
             {tab === 'challenge' && <Challenge {...stepProps} />}
           </>
         )}
@@ -189,4 +192,3 @@ export default function App() {
     </div>
   );
 }
-
