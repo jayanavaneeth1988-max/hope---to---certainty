@@ -3,7 +3,7 @@ import { Sparkles, Plus, Target } from 'lucide-react';
 import { Card, MoneyInput, TextInput, formatMoney, DeleteButton } from './ui';
 import { StringKey } from './i18n';
 import { BudgetState, Lang, makeId } from './types';
-
+import WealthMultiplier from './WealthMultiplier';
 interface Props {
   lang: Lang;
   t: (k: StringKey) => string;
@@ -167,6 +167,7 @@ export default function Step4DreamPlanner({ lang, t, state, update }: Props) {
           </Card>
         </div>
       )}
+      <WealthMultiplier lang={lang} state={state} />
     </div>
   );
 }
