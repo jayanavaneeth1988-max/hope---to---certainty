@@ -153,6 +153,14 @@ const overallDebt = debtsList.reduce((s, d) => s + Math.max(0, d.totalAmount - d
           </p>
         </div>
       </div>
+           <div className="col-span-2 sm:col-span-1 rounded-2xl p-4 bg-white border border-red-200 shadow-sm">
+       <p className="text-[11px] uppercase font-bold text-red-600">
+         {pick('Overall Debt', 'மொத்த மீதமுள்ள கடன்')}
+       </p>
+       <p className="text-xl font-extrabold mt-1 tabular-nums text-red-700">
+         {formatMoney(overallDebt, state.currency)}
+       </p>
+     </div>
 
       <div className="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm overflow-hidden">
         <div className="flex items-center justify-between gap-2 mb-3">
