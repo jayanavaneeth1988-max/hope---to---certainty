@@ -92,8 +92,6 @@ export default function Challenge({ lang, state, update }: Props) {
               <span>{lang === 'ta' ? d.ta : d.en}</span>
             </button>
           );
-        })}
-    </div>
       })}
     </div>
   );
