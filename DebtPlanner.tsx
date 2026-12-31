@@ -228,6 +228,7 @@ export default function DebtPlanner({ lang, state, update }: Props) {
             </div>
           ))}
         </div>
+        )}
         {/* Smart Prepayment & Step-Up EMI Simulator */}
       <PrepaymentSimulator lang={lang} currency={state.currency} defaultLoan={totalRemainingDebt || 2000000} />
     </div>
