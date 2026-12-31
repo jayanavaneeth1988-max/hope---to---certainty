@@ -93,9 +93,7 @@ export default function Challenge({ lang, state, update }: Props) {
             </button>
           );
         })}
-      </div>
     </div>
-  );
       })}
     </div>
   );
