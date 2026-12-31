@@ -1,7 +1,7 @@
-import { PiggyBank, Plus, Info } from 'lucide-react';
-import { Card, MoneyInput, TextInput, formatMoney, DeleteButton } from './ui';
-import { makeT, StringKey } from '@/lib/i18n';
-import { BudgetState, Lang, makeId } from '@/lib/types';
+import { PiggyBank, Plus, CalendarClock } from 'lucide-react';
+import { MoneyInput, TextInput, formatMoney, DeleteButton } from './ui';
+import { StringKey } from './i18n';
+import { BudgetState, Lang, SinkingFund, makeId } from './types';
 
 interface Props {
   lang: Lang;
@@ -10,149 +10,186 @@ interface Props {
   update: (updater: (prev: BudgetState) => BudgetState) => void;
 }
 
-export default function Step2SinkingFunds({ t, state, update }: Props) {
-  const totalPerMonth = state.sinkingFunds.reduce(
+const MONTH_OPTIONS =;
+
+export default function Step2SinkingFunds({ lang, t, state, update }: Props) {
+  const pick = (en: string, ta: string) => (lang === 'ta' ? ta : en);
+
+  const handleChange = (id: string, patch: Partial<SinkingFund>) => {
+    update((prev) => ({
+      ...prev,
+      sinkingFunds: prev.sinkingFunds.map((f) => (f.id === id ? { ...f, ...patch } : f)),
+    }));
+  };
+
+  const handleAdd = () => {
+    update((prev) => ({
+      ...prev,
+      sinkingFunds: [
+        ...prev.sinkingFunds,
+        { id: makeId(), label: '', total: 0, month: 12 },
+      ],
+    }));
+  };
+
+  const handleDelete = (id: string) => {
+    update((prev) => ({
+      ...prev,
+      sinkingFunds: prev.sinkingFunds.filter((f) => f.id !== id),
+    }));
+  };
+
+  const totalAnnualTarget = state.sinkingFunds.reduce((s, f) => s + f.total, 0);
+  const totalMonthlySave = state.sinkingFunds.reduce(
     (s, f) => s + (f.total > 0 && f.month > 0 ? f.total / f.month : 0),
     0
   );
 
   return (
     <div className="space-y-5 animate-fade-up">
-      <Card>
-        <div className="flex items-center gap-2 mb-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
-            <PiggyBank size={18} />
+      {/* தலைப்புப் பெட்டி */}
+      <div
+        className="rounded-2xl p-5 border-2 shadow-sm"
+        style={{ backgroundColor: '#11424E', borderColor: '#E87A24', color: '#FFFFFF' }}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+            style={{ backgroundColor: '#E87A24', color: '#FFFFFF' }}
+          >
+            <PiggyBank size={20} />
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-teal-700">{t('step2')}</h3>
+          <div>
+            <h2 className="text-lg font-extrabold" style={{ color: '#FBF5E6' }}>
+              {t('step2')}
+            </h2>
+            <p className="text-xs mt-0.5" style={{ color: '#CCFBF1' }}>
+              {pick(
+                'Plan ahead for non-monthly expenses! Choose 1 to 12 months based on when the bill comes.',
+                'திடீர் சுமை இல்லாமல் சேமியுங்கள்! செலவு வரும் காலத்திற்கு ஏற்ப 1 முதல் 12 மாதங்கள் வரை தேர்ந்தெடுங்கள்.'
+              )}
+            </p>
+          </div>
         </div>
-        <p className="text-sm text-slate-500">{t('sinkingIntro')}</p>
-      </Card>
+      </div>
 
-      <Card>
-        <div className="hidden sm:grid grid-cols-[1fr_130px_110px_36px] gap-2 px-1 py-1.5 rounded-lg bg-teal-700 text-white text-[11px] font-semibold">
-          <span>{t('category')}</span>
-          <span className="text-right">{t('annualCost')}</span>
-          <span className="text-right">{t('perMonth')}</span>
-          <span />
+      {/* செலவுகள் பட்டியல் */}
+      <div className="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm space-y-3">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-600 mb-1">
+          <CalendarClock size={16} style={{ color: '#E87A24' }} />
+          <span>
+            {pick(
+              'Select duration (1 to 12 months) — Monthly saving is calculated automatically:',
+              'கால அளவை (1 முதல் 12 மாதங்கள்) தேர்ந்தெடுங்கள் — மாதாந்திர சேமிப்பு தானாகக் கணக்கிடப்படும்:'
+            )}
+          </span>
         </div>
 
-        <div className="space-y-2 mt-2 sm:mt-0">
-          {state.sinkingFunds.map((fund) => {
-            const perMonth = fund.total > 0 && fund.month > 0 ? fund.total / fund.month : 0;
-            return (
-              <div key={fund.id}>
-                <div className="grid grid-cols-[1fr_36px] sm:grid-cols-[1fr_130px_110px_36px] gap-2 items-center">
+        {state.sinkingFunds.map((fund) => {
+          const monthsCount = fund.month > 0 ? fund.month : 12;
+          const monthlyNeeded = fund.total > 0 ? fund.total / monthsCount : 0;
+
+          return (
+            <div
+              key={fund.id}
+              className="rounded-xl p-3.5 border border-slate-200 space-y-3"
+              style={{ backgroundColor: '#FBF5E6' }}
+            >
+              <div className="flex items-center gap-2">
+                <div className="flex-1">
                   <TextInput
                     value={fund.label}
-                    label={`Fund name ${fund.id}`}
-                    placeholder="School fees"
-                    onChange={(v) =>
-                      update((prev) => ({
-                        ...prev,
-                        sinkingFunds: prev.sinkingFunds.map((f) =>
-                          f.id === fund.id ? { ...f, label: v } : f
-                        ),
-                      }))
-                    }
+                    label="Expense name"
+                    placeholder={pick('e.g. School Fees, Insurance', 'உதா: பள்ளி கட்டணம், காப்பீடு')}
+                    onChange={(v) => handleChange(fund.id, { label: v })}
                   />
-                  <div className="sm:hidden flex items-center gap-2">
-                    <MoneyInput
-                      value={fund.total}
-                      currency={state.currency}
-                      label="annual"
-                      compact
-                      onChange={(v) =>
-                        update((prev) => ({
-                          ...prev,
-                          sinkingFunds: prev.sinkingFunds.map((f) =>
-                            f.id === fund.id ? { ...f, total: v } : f
-                          ),
-                        }))
-                      }
-                    />
-                    <MoneyInput
-                      value={fund.month}
-                      currency={state.currency}
-                      label="months"
-                      compact
-                      onChange={(v) =>
-                        update((prev) => ({
-                          ...prev,
-                          sinkingFunds: prev.sinkingFunds.map((f) =>
-                            f.id === fund.id ? { ...f, month: v } : f
-                          ),
-                        }))
-                      }
-                    />
-                    <DeleteButton label={t('delete')} onClick={() =>
-                      update((prev) => ({
-                        ...prev,
-                        sinkingFunds: prev.sinkingFunds.filter((f) => f.id !== fund.id),
-                      }))
-                    }
-                    />
-                  </div>
-                  <div className="hidden sm:block">
-                    <MoneyInput
-                      value={fund.total}
-                      currency={state.currency}
-                      label="annual"
-                      compact
-                      onChange={(v) =>
-                        update((prev) => ({
-                          ...prev,
-                          sinkingFunds: prev.sinkingFunds.map((f) =>
-                            f.id === fund.id ? { ...f, total: v } : f
-                          ),
-                        }))
-                      }
-                    />
-                  </div>
-                  <div className="hidden sm:flex items-center justify-end text-sm font-bold text-ember-400 tabular-nums">
-                    {formatMoney(perMonth, state.currency)}
-                  </div>
-                  <div className="hidden sm:block">
-                    <DeleteButton label={t('delete')} onClick={() =>
-                      update((prev) => ({
-                        ...prev,
-                        sinkingFunds: prev.sinkingFunds.filter((f) => f.id !== fund.id),
-                      }))
-                    }
-                    />
-                  </div>
                 </div>
-                <div className="sm:hidden mt-1 text-xs text-ember-400 font-semibold px-1">
-                  {formatMoney(perMonth, state.currency)} {t('perMonth')}
+                <DeleteButton
+                  label={`Delete ${fund.label}`}
+                  onClick={() => handleDelete(fund.id)}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    {pick('Total Goal Amount', 'மொத்த இலக்குத் தொகை')}
+                  </label>
+                  <MoneyInput
+                    value={fund.total}
+                    currency={state.currency}
+                    label="Total goal amount"
+                    compact
+                    onChange={(v) => handleChange(fund.id, { total: v })}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    {pick('Duration (1–12 Months)', 'கால அளவு (1–12 மாதங்கள்)')}
+                  </label>
+                  <select
+                    value={monthsCount}
+                    aria-label="Duration in months"
+                    onChange={(e) => handleChange(fund.id, { month: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-extrabold text-[#11424E] outline-none focus:border-[#E87A24] cursor-pointer"
+                  >
+                    {MONTH_OPTIONS.map((m) => (
+                      <option key={m} value={m}>
+                        {m} {pick(m === 1 ? 'Month (/1)' : `Months (/${m})`, m === 1 ? 'மாதம் (/1)' : `மாதங்கள் (/${m})`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div
+                  className="rounded-xl p-2.5 text-center border"
+                  style={{ backgroundColor: '#FFFFFF', borderColor: '#E87A24' }}
+                >
+                  <p className="text-[11px] font-bold text-slate-500">
+                    {pick('Save Per Month', 'மாதாந்திர சேமிப்பு')}
+                  </p>
+                  <p className="text-base font-extrabold tabular-nums mt-0.5" style={{ color: '#E87A24' }}>
+                    {formatMoney(monthlyNeeded, state.currency)}
+                  </p>
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
 
         <button
           type="button"
-          onClick={() =>
-            update((prev) => ({
-              ...prev,
-              sinkingFunds: [...prev.sinkingFunds, { id: makeId(), label: '', total: 0, month: 12 }],
-            }))
-          }
-          className="flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-600 transition mt-3 px-1"
+          onClick={handleAdd}
+          className="flex items-center gap-1.5 text-sm font-bold text-[#11424E] hover:text-[#E87A24] transition pt-1"
         >
-          <Plus size={15} /> {t('addItem')}
+          <Plus size={16} /> {t('addItem')}
         </button>
-      </Card>
+      </div>
 
-      <Card className="bg-ember-50 border border-ember-200">
-        <div className="flex items-start gap-2">
-          <Info size={16} className="text-ember-400 mt-0.5 shrink-0" />
-          <p className="text-xs text-ember-700">{t('autoLinkNote')}</p>
+      {/* மொத்த சுருக்கம் */}
+      <div
+        className="rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        style={{ backgroundColor: '#11424E', color: '#FFFFFF' }}
+      >
+        <div>
+          <p className="text-xs" style={{ color: '#99F6E4' }}>
+            {pick('Total Planned Expenses', 'மொத்த இலக்குத் தொகை')}
+          </p>
+          <p className="text-xl font-extrabold tabular-nums mt-0.5" style={{ color: '#FFFFFF' }}>
+            {formatMoney(totalAnnualTarget, state.currency)}
+          </p>
         </div>
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-ember-400 text-white px-4 py-3">
-          <span className="text-sm font-semibold">{t('sinkingTotal')}</span>
-          <span className="text-xl font-bold tabular-nums">{formatMoney(totalPerMonth, state.currency)}</span>
+        <div className="sm:text-right">
+          <p className="text-xs" style={{ color: '#99F6E4' }}>
+            {pick('Total Monthly Allocation Needed', 'மொத்த மாதாந்திர ஒதுக்கீடு தேவை')}
+          </p>
+          <p className="text-2xl font-extrabold tabular-nums mt-0.5" style={{ color: '#E87A24' }}>
+            {formatMoney(totalMonthlySave, state.currency)} / {pick('mo', 'மாதம்')}
+          </p>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }
+
