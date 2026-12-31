@@ -66,6 +66,8 @@ export default function Dashboard({ lang, t, state, update }: Props) {
   const unassigned = state.salary - totalPlanned;
   const wantsSavings = Math.max(0, lifePlanned - lifeActual);
   const totalSurplus = Math.max(0, unassigned) + wantsSavings;
+  const debtsList = (state as BudgetState & { debts?: { totalAmount: number; paidSoFar: number; monthlyEmi: number }[] }).debts || [];
+const overallDebt = debtsList.reduce((s, d) => s + Math.max(0, d.totalAmount - d.paidSoFar), 0);
 
   const pct = (val: number) =>
     state.salary > 0 ? `${Math.round((val / state.salary) * 100)}%` : '0%';
